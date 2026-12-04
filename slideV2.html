@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Projeto ótimo de neutralizadores no LAVIBS-ND — Aula 7</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/css/print/pdf.css" media="print">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root{--azul:#004a8e;--escuro:#00305c;--claro:#eaf3fb;--verde:#1e8449;--ouro:#f39c12;--vermelho:#c0392b;--cinza:#526274;--roxo:#6c3483}
+    .reveal{font-family:Arial,Helvetica,sans-serif;color:#263548}
+    .reveal .slides>section{padding:0 20px 6px;top:0!important;text-align:left;box-sizing:border-box}
+    .reveal .slides>section>:first-child{margin-top:0!important}
+    .reveal h1,.reveal h2{color:var(--azul);font-weight:800;text-transform:uppercase}
+    .reveal h1{font-size:1.75em;margin:0 0 8px}
+    .reveal h2{font-size:1.1em;border-bottom:3px solid var(--azul);display:inline-block;padding-bottom:4px;margin:0 0 6px}
+    .reveal h3{color:var(--escuro);font-size:.82em;margin:6px 0 3px}
+    .reveal p{margin:5px 0}.reveal li{margin:4px 0}
+    .tiny{font-size:.64em}.muted{color:#68788a}.accent{color:var(--azul);font-weight:bold}
+    .center{text-align:center!important}
+    .tag{display:inline-block;background:#e5f0fa;color:var(--escuro);border-radius:12px;padding:3px 10px;font-size:.62em;font-weight:bold;margin:2px 2px}
+    .box{background:var(--claro);border-left:6px solid var(--azul);padding:7px 11px;border-radius:5px;margin:6px 0;font-size:.6em;line-height:1.32}
+    .ok{background:#eef8f1;border-left-color:var(--verde)}
+    .tip{background:#fff8e8;border-left-color:var(--ouro)}
+    .ana{background:#f4ecf7;border-left-color:var(--roxo)}.ana b{color:var(--roxo)}
+    .card{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:9px 12px;box-shadow:0 3px 10px #20385014}
+    .sw{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start;margin-top:4px}
+    .sw.wide{grid-template-columns:1fr}
+    .sw>*,.two-img>*{min-width:0}
+    .sw img,.shot img{width:100%;max-width:100%;max-height:470px;object-fit:contain;display:block;border:1px solid #cfdae5;border-radius:8px;box-shadow:0 3px 12px #20385018;background:#fff}
+    .two-img{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .two-img img{max-height:330px}
+    .cap{font-size:.6em;color:#68788a;text-align:center;margin:3px 0 0}
+    ul.clean{font-size:.56em;line-height:1.3;margin:2px 0 0;padding-left:16px}
+    ul.clean li{margin:6px 0}
+    ul.clean b{color:var(--azul)}
+    table{width:100%;border-collapse:collapse;font-size:.62em;margin-top:6px}
+    th{background:var(--azul);color:#fff}th,td{border:1px solid #d8e0e8;padding:4px 7px;vertical-align:top}
+    tr:nth-child(even) td{background:#f5f8fb}
+    .flow{display:flex;align-items:stretch;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}
+    .flow .node{background:#f3f7fb;border:2px solid #b9cee2;border-radius:8px;padding:6px 8px;text-align:center;font-size:.6em;min-width:76px}
+    .flow .arrow{align-self:center;color:var(--azul);font-weight:bold}
+    .reveal .slide-number{background:var(--azul);color:#fff;padding:4px 9px;border-radius:4px}
+    .legend{font-size:.68em;margin-top:4px}
+    .legend b.r{color:var(--vermelho)}.legend b.b{color:var(--azul)}
+  </style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 — CAPA -->
+<section>
+  <h1>Projeto ótimo de neutralizadores</h1>
+  <p class="accent" style="font-size:.92em;margin-top:-2px">Aula 7 · laboratório · software <b>LAVIBS-ND</b> (GVIBS/UFPR)</p>
+  <p style="font-size:.7em;margin:4px 0">Como se projeta, na prática, um <b>neutralizador dinâmico viscoelástico (NDV)</b> para uma estrutura real (aqui: uma <b>linha de transmissão</b>), passo a passo, até a FRF controlada.</p>
+  <div class="flow" style="margin:6px 0">
+    <div class="node">1 · Inicialização<br><span class="muted">modelo + modos</span></div><span class="arrow">→</span>
+    <div class="node">2 · Estrutura<br><span class="muted">params. modais</span></div><span class="arrow">→</span>
+    <div class="node">3 · Neutralizador<br><span class="muted">dispositivo</span></div><span class="arrow">→</span>
+    <div class="node">4 · Cálculo<br><span class="muted">otimização</span></div><span class="arrow">→</span>
+    <div class="node">5 · Material<br><span class="muted">a borracha</span></div><span class="arrow">→</span>
+    <div class="node">6 · Resolver<br><span class="muted">resultados</span></div>
+  </div>
+  <div class="box ana" style="font-size:.74em;margin:5px 0"><b>Foco:</b> o neutralizador é o centro de tudo. Todas as abas do software existem para responder a uma pergunta: <i>qual dispositivo, com qual material e sintonia, derruba os picos de vibração da estrutura?</i></div>
+  <p class="tiny muted" style="margin:3px 0 0">Software do Grupo de Pesquisa de Vibrações e Som em Sistemas Mecânicos (GVIBS), UFPR. Projeto de exemplo: linha de transmissão.</p>
+</section>
+
+<!-- 2 — O NEUTRALIZADOR -->
+<section>
+  <h2>O neutralizador deste estudo</h2>
+  <div class="sw">
+    <div class="shot"><img src="figuras/aula7/neutralizer.png" alt="Aba Neutralizer data do LAVIBS-ND">
+      <p class="cap">Aba <b>Neutralizer data</b>: 1 absorvedor viscoelástico, tipo <i>Simple</i>, na posição nodal 75.</p></div>
+    <div>
+      <ul class="clean">
+        <li><b>Dispositivo:</b> um <b>absorvedor viscoelástico</b> (viscoelastic absorber), o neutralizador dinâmico (NDV).</li>
+        <li><b>Quantidade:</b> 1 dispositivo, tipo <i>Simple</i> (massa + camada de borracha).</li>
+        <li><b>Onde:</b> acoplado num <b>nó</b> da estrutura (posição 75), escolhido pelo usuário.</li>
+        <li><b>O que se otimiza:</b> a <b>frequência de sintonia</b> do neutralizador, dentro de 10–80 Hz.</li>
+      </ul>
+      <div class="box tip"><b>Ideia física:</b> o NDV é um pequeno oscilador sintonizado. Ele "rouba" a energia da vibração na frequência-alvo e a <b>dissipa na borracha</b>, sem energia externa e sem sensor.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 — PARÂMETROS MODAIS -->
+<section>
+  <h2>Interpretando os parâmetros modais</h2>
+  <div class="sw">
+    <div class="shot"><img src="figuras/aula7/modal.png" alt="Aba Structure data do LAVIBS-ND">
+      <p class="cap">Aba <b>Structure data</b>: modos reais, 3019 GDL, 26 modos, massa primária 50 kg.</p></div>
+    <div>
+      <ul class="clean">
+        <li><b>3019 graus de liberdade:</b> o tamanho do modelo de elementos finitos (vem do ANSYS, arquivo <span class="tiny">.eig/.rst</span>).</li>
+        <li><b>26 modos identificados:</b> só esses modos são retidos (<b>truncamento modal</b>). O projeto acontece no <b>espaço modal</b>, não nos 3019 GDL.</li>
+        <li><b>Massa primária 50 kg:</b> referência para a razão de massas do neutralizador.</li>
+        <li><b>Função objetivo:</b> "Dirac's delta at a point" (ponto 75), minimizar a resposta num ponto de interesse.</li>
+      </ul>
+      <div class="box ana"><b>Por que modal?</b> Representar o neutralizador no modal (via parâmetros equivalentes) deixa o problema pequeno: 26 modos em vez de 3019 GDL. É o que torna a otimização viável.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 — CONFIGURAÇÃO / OTIMIZAÇÃO -->
+<section>
+  <h2>Configuração do software: a otimização</h2>
+  <div class="sw">
+    <div class="shot"><img src="figuras/aula7/calc.png" alt="Aba Calculation parameters do LAVIBS-ND">
+      <p class="cap">Aba <b>Calculation parameters</b>: algoritmos genéticos e os modos a controlar.</p></div>
+    <div>
+      <ul class="clean">
+        <li><b>Técnica:</b> <b>algoritmos genéticos</b> (otimização não-linear): 40 indivíduos, 20 gerações, 50% crossover, 2% mutação.</li>
+        <li><b>Banda de interesse:</b> 20–40 Hz (onde se quer reduzir a vibração).</li>
+        <li><b>Modos controlados:</b> do <b>6º ao 14º</b> modo (os que caem na banda), cada um com razão de massa 0,1.</li>
+        <li><b>Saída:</b> a frequência de sintonia e os parâmetros do NDV que <b>minimizam o maior pico</b> na banda (critério minimax).</li>
+      </ul>
+      <div class="box ok"><b>Em uma frase:</b> o GA testa muitas sintonias possíveis e guarda a que mais achata os picos da estrutura na faixa escolhida.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 — O MATERIAL (A BORRACHA) -->
+<section>
+  <h2>O material viscoelástico: a borracha</h2>
+  <div class="two-img">
+    <div class="shot"><img src="figuras/aula7/material_butyl.png" alt="Material Borracha Butílica Pura no LAVIBS-ND">
+      <p class="cap"><b>Borracha Butílica Pura</b> ($G_0{=}0{,}18$ MPa, $G_\infty{=}241$ MPa, $\alpha{=}0{,}42$)</p></div>
+    <div class="shot"><img src="figuras/aula7/nomogram.png" alt="Nomograma do material viscoelástico">
+      <p class="cap"><b>Nomograma</b>: módulo $G$ (vermelho) e fator de perda $\eta$ (azul) vs frequência reduzida.</p></div>
+  </div>
+  <div class="sw wide" style="margin-top:6px">
+    <ul class="clean" style="font-size:.72em">
+      <li><b>Modelo:</b> derivada fracionária de 4 parâmetros ($G_0$, $G_\infty$, $\alpha$) + deslocamento com a temperatura (WLF). Testados <b>Neoprene 55 Shore A</b> e <b>Borracha Butílica Pura</b>.</li>
+      <li><b>Módulo complexo</b> $G_c(\Omega,T)=G'(1+i\,\eta)$: a parte real guarda energia (rigidez), a imaginária a <b>dissipa</b> (o fator de perda $\eta$). Temperatura de trabalho: 303 K (30 °C).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 — ANÁLISE DOS RESULTADOS -->
+<section>
+  <h2>Análise dos resultados</h2>
+  <div class="sw">
+    <div class="shot"><img src="figuras/aula7/result_butyl.png" alt="Resultado Solve: sistema primário vs otimizado">
+      <p class="legend center"><b class="r">— vermelho:</b> sistema primário (sem NDV) &nbsp;·&nbsp; <b class="b">— azul:</b> sistema composto otimizado (303 K)</p></div>
+    <div>
+      <ul class="clean">
+        <li><b>O que mudou:</b> os <b>picos de ressonância</b> do sistema primário (vermelho) <b>caem</b> na curva azul, ao longo da banda controlada.</li>
+        <li><b>Um dispositivo, vários modos:</b> um único NDV viscoelástico, projetado no modal, atenua os modos 6–14 ao mesmo tempo.</li>
+        <li><b>Material importa:</b> Neoprene e Butílica têm fatores de perda diferentes, logo <b>amortecimentos efetivos</b> e atenuações diferentes.</li>
+        <li><b>Temperatura importa:</b> a borracha muda com $T$; por isso o resultado é anotado a 303 K.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 — SÍNTESE -->
+<section>
+  <h2>Síntese: o que o neutralizador entrega</h2>
+  <div class="box" style="font-size:.76em"><b>O neutralizador dinâmico viscoelástico é o coração do controle passivo:</b> ele injeta <b>impedância mecânica</b> numa banda de frequências, troca <b>picos altos e perigosos</b> por uma resposta achatada, <b>sem energia externa e sem sensor</b>. A borracha é quem dissipa.</div>
+  <div class="flow" style="margin:9px 0">
+    <div class="node">Estrutura real<br><span class="muted">modelo + 26 modos</span></div><span class="arrow">→</span>
+    <div class="node">Escolher a borracha<br><span class="muted">neoprene / butílica</span></div><span class="arrow">→</span>
+    <div class="node">Posicionar o NDV<br><span class="muted">num nó</span></div><span class="arrow">→</span>
+    <div class="node">Otimizar (GA)<br><span class="muted">sintonia na banda</span></div><span class="arrow">→</span>
+    <div class="node">FRF controlada<br><span class="muted">picos achatados</span></div>
+  </div>
+  <table>
+    <tr><th>Item</th><th>Neste estudo (linha de transmissão)</th></tr>
+    <tr><td>Dispositivo</td><td>1 absorvedor viscoelástico (NDV), tipo Simple, na posição 75</td></tr>
+    <tr><td>Estrutura</td><td>3019 GDL, 26 modos, massa primária 50 kg</td></tr>
+    <tr><td>Otimização</td><td>Algoritmos genéticos (40 ind., 20 ger.), modos 6–14, banda 20–40 Hz</td></tr>
+    <tr><td>Material</td><td>Neoprene 55 Shore A / Borracha Butílica Pura (derivada fracionária, 303 K)</td></tr>
+    <tr><td>Resultado</td><td>Picos de ressonância atenuados na banda (azul vs vermelho)</td></tr>
+  </table>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({width:1130,height:800,margin:.02,center:false,hash:true,slideNumber:'c/t',transition:'slide'});
+  function renderMath(){document.querySelectorAll('.reveal section').forEach(function(el){
+    renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});});}
+  Reveal.on('ready',renderMath);
+</script>
+</body>
+</html>
