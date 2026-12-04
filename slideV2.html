@@ -191,9 +191,9 @@
 #slide-def .anim-card[data-kind="passive"] .anim-ex{min-height:42px}
 @media(max-width:650px){body.standalone #slide-def .anim-card[data-hidden="1"]{display:none}}
 </style>
-<span class="tag">Parte 1 · O problema</span><h2>O que é controle passivo de vibrações?</h2>
-<div class="anim-definition">O <b>controle passivo atenua as oscilações</b> de um sistema mecânico numa <b>faixa de frequências de interesse</b>, <b>sem energia externa</b> nem <b>eletrônica de controle</b>.</div>
-<div class="anim-phase"><strong data-phase-num>1 / 4</strong><span data-phase-title>Massa principal m₁ em ressonância</span></div><div class="anim-grid"><div class="anim-card" data-kind="passive"><h3>Passivo</h3><svg viewBox="0 0 340 390" role="img" aria-label="passive · sistema mecânico animado">
+<span class="tag">Parte 1 · O problema</span><h2>Tipos de controle de vibração</h2>
+<div class="anim-definition">Três famílias de controle: <b>passivo</b> (neutralizador, sem energia externa), <b>ativo</b> (sensor, controlador e atuador) e <b>semiativo</b> (propriedades ajustáveis em tempo real).</div>
+<div class="anim-phase"><strong data-phase-num>1 / 3</strong><span data-phase-title>Passivo: neutralizador sem energia externa</span></div><div class="anim-grid"><div class="anim-card" data-kind="passive"><h3>Passivo</h3><svg viewBox="0 0 340 390" role="img" aria-label="passive · sistema mecânico animado">
 <defs><linearGradient id="av-passive-mass" x2="0" y2="1"><stop stop-color="#d5e9fa"/><stop offset="1" stop-color="#85b5de"/></linearGradient><marker id="av-passive-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#6c3483"/></marker></defs>
 <g stroke="#a6b6c5" stroke-width="1.5"><path d="M35 319H246" stroke="#526274" stroke-width="2.5"/><path d="M46 319l-10 12"/><path d="M64 319l-10 12"/><path d="M82 319l-10 12"/><path d="M100 319l-10 12"/><path d="M118 319l-10 12"/><path d="M136 319l-10 12"/><path d="M154 319l-10 12"/><path d="M172 319l-10 12"/><path d="M190 319l-10 12"/><path d="M208 319l-10 12"/><path d="M226 319l-10 12"/><path d="M244 319l-10 12"/></g>
 <g data-ref opacity=".78"><rect x="65" y="159" width="150" height="42" rx="5" fill="#f1f4f7" fill-opacity=".35" stroke="#8995a4" stroke-width="1.6" stroke-dasharray="5 4"/></g>
@@ -213,7 +213,7 @@
 <g stroke="#004a8e" stroke-width="2.5" fill="none"><path d="M176 319V282"/><rect data-damper x="164" y="245" width="24" height="39" rx="3" fill="#eaf3fb"/><path data-piston stroke-linecap="round"/></g>
 <g data-main><rect x="65" y="159" width="150" height="42" rx="5" fill="url(#av-semi-mass)" stroke="#004a8e" stroke-width="2"/><text x="140" y="185" text-anchor="middle" class="label">m₁</text><circle cx="211" cy="165" r="6" fill="#f39c12" stroke="#a96809" stroke-width="1.2"/></g><path data-signal fill="none" stroke="#6c3483" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#av-semi-arrow)"/><rect x="231" y="84" width="100" height="50" rx="6" fill="#f4ecf7" stroke="#6c3483" stroke-width="1.5"/><text x="281" y="104" text-anchor="middle" class="label">Controlador</text><path data-wave fill="none" stroke="#6c3483" stroke-width="1.6"/><text x="281" y="66" text-anchor="middle">Energia elétrica</text><path d="M281 70V82" stroke="#f39c12" stroke-width="2"/><text data-sensorlabel x="226" y="151">Sensor</text><path d="M281 134V242H214" stroke="#6c3483" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#av-semi-arrow)"/><rect data-coil x="157" y="252" width="38" height="24" rx="3" fill="#d9bee5" stroke="#6c3483" stroke-width="1.5"/><g stroke="#6c3483" stroke-width="1.3"><path d="M161 252v24m6-24v24m6-24v24m6-24v24m6-24v24m6-24v24"/></g><text x="222" y="266" class="label">c(t)</text><g data-bars><rect x="241" y="307" width="11" height="12" rx="2" fill="#e4dce9"/><rect x="257" y="297" width="11" height="22" rx="2" fill="#e4dce9"/><rect x="273" y="287" width="11" height="32" rx="2" fill="#e4dce9"/><rect x="289" y="277" width="11" height="42" rx="2" fill="#e4dce9"/></g><text x="272" y="331" text-anchor="middle">Amortecimento</text><text x="140" y="373" text-anchor="middle" class="label">Dissipação variável</text></svg><div class="anim-pill">Propriedades mecânicas ajustáveis</div><p class="anim-ex">Ex.: amortecedor magnetorreológico</p></div></div>
 <p class="anim-ref">Modelos didáticos sob excitação harmônica constante; a amplitude, não a frequência de excitação, é reduzida pelo neutralizador. Classificação: <b>KORENEV, B.G.; REZNIKOV, L.M. <i>Dynamic Vibration Absorbers: Theory and Technical Applications.</i> Wiley, 1993.</b></p>
-<span class="phase-marker fragment" data-fragment-index="0" aria-hidden="true"></span><span class="phase-marker fragment" data-fragment-index="1" aria-hidden="true"></span><span class="phase-marker fragment" data-fragment-index="2" aria-hidden="true"></span><script>
+<span class="phase-marker fragment" data-fragment-index="0" aria-hidden="true"></span><span class="phase-marker fragment" data-fragment-index="1" aria-hidden="true"></span><script>
 (()=>{
 const root=document.getElementById('slide-def');
 const q=(el,s)=>el.querySelector(s), set=(el,n,v)=>el&&el.setAttribute(n,v);
@@ -227,8 +227,8 @@ function step(){const k1=deriv(state,t),k2=deriv(state.map((v,i)=>v+dt*k1[i]/2),
 function warm(){state.fill(0);t=0;for(let i=0;i<24000;i++)step();}
 function spring(x,y1,y2,n=7){let d=`M${x} ${y1}L${x} ${y1+7}`;for(let j=0;j<2*n;j++){d+=`L${x+(j%2?-10:10)} ${y1+7+(y2-y1-14)*(j+1)/(2*n+1)}`;}return d+`L${x} ${y2-7}L${x} ${y2}`;}
 function draw(){const [x0,v0,xp,vp,xa,va,xc,vc,xs,vs]=state;
- cards.forEach((card,i)=>{const x=[phase===0?x0:xp,xc,xs][i], v=[phase===0?v0:vp,vc,vs][i], y=x*px, ghost=x0*px;const g=s=>q(card,s);
- set(g('[data-main]'),'transform',`translate(0 ${y})`);set(g('[data-ref]'),'transform',`translate(0 ${ghost})`);set(g('[data-ref]'),'visibility',reference&&(i!==0||phase>0)&&card.dataset.hidden!=='1'?'visible':'hidden');
+ cards.forEach((card,i)=>{const x=[xp,xc,xs][i], v=[vp,vc,vs][i], y=x*px, ghost=x0*px;const g=s=>q(card,s);
+ set(g('[data-main]'),'transform',`translate(0 ${y})`);set(g('[data-ref]'),'transform',`translate(0 ${ghost})`);set(g('[data-ref]'),'visibility',reference&&card.dataset.hidden!=='1'?'visible':'hidden');
  set(g('[data-spring]'),'d',spring(100,201+y,319));set(g('[data-piston]'),'d',`M176 ${201+y}V${265+y*.35}M166 ${265+y*.35}H186`);
  if(i===0){const ya=xa*px;set(g('[data-aux]'),'transform',`translate(0 ${ya})`);set(g('[data-auxspring]'),'d',spring(140,85+ya,159+y,5));}
  else {set(g('[data-signal]'),'d',`M216 ${165+y}H224V109H229`);set(g('[data-sensorlabel]'),'y',154+y);let d='';for(let k=0;k<=54;k++){d+=(k?'L':'M')+(254+k)+' '+(121+3.7*Math.sin(k/8-t));}set(g('[data-wave]'),'d',d);
@@ -237,16 +237,16 @@ function draw(){const [x0,v0,xp,vp,xa,va,xc,vc,xs,vs]=state;
  }
  });}
  warm();draw();
- const titles=['Massa principal m₁ em ressonância','Acoplamento da massa m₂: redução da amplitude','Controle ativo: força corretiva','Controle semiativo: amortecimento variável'];
- const nextLabels=['Acoplar m₂ →','Mostrar ativo →','Mostrar semiativo →','Concluído'];
+ const titles=['Passivo: neutralizador sem energia externa','Ativo: sensor, controlador e atuador','Semiativo: amortecimento variável'];
+ const nextLabels=['Mostrar ativo →','Mostrar semiativo →','Concluído'];
  const back=q(root,'[data-back]'),next=q(root,'[data-next]'),ref=q(root,'[data-toggle-ref]');
- function setPhase(n){n=Math.max(0,Math.min(3,n));if(phase===0&&n>0){state[2]=state[0];state[3]=state[1];state[4]=state[0];state[5]=state[1];}phase=n;
- cards.forEach((c,i)=>{c.dataset.hidden=String(i>0&&phase<i+1?1:0);});
- set(q(root,'[data-auxgroup]'),'opacity',phase>0?1:0);
- q(root,'[data-phase-num]').textContent=`${phase+1} / 4`;q(root,'[data-phase-title]').textContent=titles[phase];
- q(root,'[data-passive-note]').textContent=phase===0?'Excitação na frequência natural de m₁':'Neutralizador sintonizado: m₂ oscila, m₁ é atenuada.';
- {const _rl=q(root,'[data-ref-legend]');if(_rl)_rl.style.visibility=phase?'visible':'hidden';}if(ref)ref.disabled=!phase;if(back)back.disabled=!phase;if(next){next.disabled=phase===3;next.textContent=nextLabels[phase];}draw();}
- function change(n){if(n<0||n>3)return;const R=window.Reveal;if(R&&root.closest('.reveal')&&R.getCurrentSlide()===root){if(n>phase)R.nextFragment();else if(n<phase)R.prevFragment();}else setPhase(n);}
+ function setPhase(n){n=Math.max(0,Math.min(2,n));phase=n;
+ cards.forEach((c,i)=>{c.dataset.hidden=String(i>phase?1:0);});
+ set(q(root,'[data-auxgroup]'),'opacity',1);
+ q(root,'[data-phase-num]').textContent=`${phase+1} / 3`;q(root,'[data-phase-title]').textContent=titles[phase];
+ q(root,'[data-passive-note]').textContent='Neutralizador sintonizado: m₂ oscila, m₁ é atenuada.';
+ if(ref)ref.disabled=false;if(back)back.disabled=!phase;if(next){next.disabled=phase===2;next.textContent=nextLabels[phase];}draw();}
+ function change(n){if(n<0||n>2)return;const R=window.Reveal;if(R&&root.closest('.reveal')&&R.getCurrentSlide()===root){if(n>phase)R.nextFragment();else if(n<phase)R.prevFragment();}else setPhase(n);}
  if(next)next.onclick=()=>change(phase+1);if(back)back.onclick=()=>change(phase-1);
  function sync(){if(window.Reveal&&Reveal.getCurrentSlide()===root)setPhase(root.querySelectorAll('.phase-marker.visible').length);}
  if(root.closest('.reveal')){document.addEventListener('DOMContentLoaded',()=>{if(window.Reveal){['ready','slidechanged','fragmentshown','fragmenthidden'].forEach(e=>Reveal.on(e,sync));sync();}});}else{root.querySelectorAll('.phase-marker').forEach(e=>e.remove());document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();change(phase+1);}if(e.key==='ArrowLeft'){e.preventDefault();change(phase-1);}});}
@@ -259,72 +259,220 @@ function draw(){const [x0,v0,xp,vp,xa,va,xc,vc,xs,vs]=state;
 })();
 </script></section>
 
-<section class="compact" id="slide-impressora">
-  <style>
-    #slide-impressora h2{margin:0 0 4px}
-    #slide-impressora .imp-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:18px;align-items:start;margin-top:8px}
-    #slide-impressora .imp-svg{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
-    #slide-impressora #chImp{width:100%;height:410px}
-    #slide-impressora .formula{margin:6px 0 2px;padding:5px 10px}
-    #slide-impressora .imp-read{font-size:.78em;margin-top:7px;min-height:3em;line-height:1.3}
-    #slide-impressora .scene3d-bar{margin-top:8px;justify-content:center}
-    #slide-impressora .imphead{animation:impBob 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-    @keyframes impBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-    @media(prefers-reduced-motion:reduce){#slide-impressora .imphead{animation:none}}
-  </style>
-  <h2>Um exemplo do dia a dia: a impressora 3D</h2>
-  <p class="tiny" style="margin:2px 0 0">Os <b>pés de borracha</b> de uma impressora 3D são controle passivo puro: isolam a vibração do cabeçote sem energia nem sensor. Mas isolar <b>depende da frequência</b> Ω.</p>
-  <div class="imp-grid">
-    <div>
-      <svg class="imp-svg" viewBox="0 0 250 212" aria-label="Impressora 3D sobre pés elastoméricos, modelo massa-mola-amortecedor">
-        <!-- mesa / chão -->
-        <rect x="18" y="190" width="214" height="9" rx="2" fill="#e6edf4" stroke="#8aa0b6" stroke-width="1"/>
-        <g stroke="#8aa0b6" stroke-width="1"><line x1="26" y1="199" x2="20" y2="207"/><line x1="52" y1="199" x2="46" y2="207"/><line x1="78" y1="199" x2="72" y2="207"/><line x1="104" y1="199" x2="98" y2="207"/><line x1="130" y1="199" x2="124" y2="207"/><line x1="156" y1="199" x2="150" y2="207"/><line x1="182" y1="199" x2="176" y2="207"/><line x1="208" y1="199" x2="202" y2="207"/></g>
-        <!-- pés: mola + amortecedor -->
-        <path d="M72 158 L72 164 L63 168 L81 173 L63 178 L81 183 L72 186 L72 190" fill="none" stroke="var(--azul)" stroke-width="2"/>
-        <g stroke="var(--azul)" stroke-width="2" fill="none"><line x1="178" y1="158" x2="178" y2="170"/><rect x="170" y="170" width="16" height="12" fill="#eaf1f8"/><line x1="178" y1="176" x2="178" y2="190"/></g>
-        <!-- corpo da impressora -->
-        <rect x="46" y="128" width="158" height="30" rx="4" fill="#fff" stroke="var(--azul)" stroke-width="2"/>
-        <line x1="66" y1="128" x2="66" y2="78" stroke="var(--azul)" stroke-width="2"/>
-        <line x1="184" y1="128" x2="184" y2="78" stroke="var(--azul)" stroke-width="2"/>
-        <line x1="66" y1="80" x2="184" y2="80" stroke="var(--azul)" stroke-width="2"/>
-        <rect x="104" y="112" width="42" height="18" rx="2" fill="#dfe8f2" stroke="var(--azul)" stroke-width="1.5"/>
-        <!-- cabeçote que vibra -->
-        <g class="imphead"><rect x="112" y="74" width="26" height="14" rx="2" fill="var(--azul)"/><path d="M119 88 L131 88 L125 97 Z" fill="var(--ouro)"/></g>
-        <!-- seta de excitação -->
-        <g stroke="var(--vermelho)" stroke-width="1.6" fill="var(--vermelho)"><line x1="150" y1="70" x2="150" y2="100"/><path d="M150 66 l-4 7 l8 0 Z"/><path d="M150 104 l-4 -7 l8 0 Z"/></g>
-        <text x="156" y="88" font-size="11" fill="var(--vermelho)">Ω</text>
-        <!-- rótulos -->
-        <text x="125" y="147" font-size="9" fill="#33475b" text-anchor="middle">impressora (m)</text>
-        <text x="40" y="176" font-size="9" fill="var(--azul)" text-anchor="end">pés k, c</text>
-        <text x="125" y="209" font-size="9" fill="#5a6b7c" text-anchor="middle">mesa / chão</text>
-      </svg>
-      <div class="formula tiny">$T(r)=\sqrt{\dfrac{1+(2\xi r)^2}{(1-r^2)^2+(2\xi r)^2}}$</div>
-      <div class="tiny muted" style="text-align:center;margin-top:-2px">com $r=\Omega/\Omega_n$ e $\Omega_n=\sqrt{k/m}$ dos pés</div>
-      <div class="scene3d-bar"><button class="sbtn" id="btnImpR">Pé rígido</button><button class="sbtn go" id="btnImpE">Pé elastomérico</button></div>
-      <div class="imp-read" id="impRead"></div>
+<section class="compact" id="slide-passivo"><style>
+#slide-passivo{--azul:#004a8e;--escuro:#00305c;text-align:left}
+#slide-passivo h2{margin:0 0 2px}
+#slide-passivo .tag{display:inline-block;background:#e5f0fa;color:#00305c;border-radius:14px;padding:3px 10px;font-size:16px;font-weight:bold;margin-bottom:4px}
+#slide-passivo .pv-grid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:center;margin-top:4px}
+#slide-passivo .pv-grid>*{min-width:0}
+#slide-passivo .pv-svg{width:100%;max-width:290px;height:auto;display:block;margin:0 auto}
+#slide-passivo .pv-svg text{font-family:Arial,Helvetica,sans-serif;fill:#44576b;font-size:13px}
+#slide-passivo .pv-svg .lab{font-weight:bold;fill:#00305c;font-size:14px}
+#slide-passivo .pv-svg .mut{fill:#8aa0b6;font-size:12px}
+#slide-passivo #chPass{width:100%;height:360px}
+#slide-passivo .pv-cap{font-size:.58em;color:#334b63;text-align:center;margin:6px 0 0;line-height:1.3}
+#slide-passivo .pv-cap b{color:#004a8e}
+#slide-passivo .pv-seek{display:flex;align-items:center;gap:10px;margin:9px 4px 0;font-size:16px;color:#00305c;font-weight:bold}
+#slide-passivo .pv-seek input[type=range]{flex:1;accent-color:#004a8e;height:4px;cursor:pointer}
+#slide-passivo .pv-seek #pvSeekV{min-width:42px;color:#004a8e;text-align:right}
+#slide-passivo .pv-btn{font:600 13px Arial;color:#004a8e;border:1px solid #c4d4e3;background:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+#slide-passivo .pv-btn:hover{background:#eaf3fb}
+#slide-passivo .pv-btn.on{background:#004a8e;color:#fff;border-color:#004a8e}
+#slide-passivo .pv-toggle{display:flex;gap:8px;justify-content:center;margin:8px 0 0}
+#slide-passivo .pv-toggle .pv-btn{font-size:15px;padding:6px 14px}
+</style>
+<span class="tag">Parte 1 · O problema</span>
+<h2>Controle passivo: o neutralizador em ação</h2>
+<div class="pv-grid">
+  <svg class="pv-svg" viewBox="0 0 300 430" aria-label="Sistema primário com neutralizador dinâmico e excitação F(t)">
+    <!-- solo -->
+    <g stroke="#8aa0b6" stroke-width="1.4"><path d="M70 392H230" stroke="#526274" stroke-width="2.5"/>
+      <path d="M78 392l-9 11"/><path d="M98 392l-9 11"/><path d="M118 392l-9 11"/><path d="M138 392l-9 11"/><path d="M158 392l-9 11"/><path d="M178 392l-9 11"/><path d="M198 392l-9 11"/><path d="M218 392l-9 11"/></g>
+    <!-- ghost primario (sem controle) -->
+    <g data-ghost opacity="0"><rect x="60" y="250" width="180" height="48" rx="5" fill="none" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="6 4"/></g>
+    <!-- apoios primario -->
+    <path data-spring1 fill="none" stroke="#004a8e" stroke-width="3" stroke-linejoin="round"/>
+    <path data-damp1 fill="none" stroke="#004a8e" stroke-width="2.4"/>
+    <text class="mut" x="72" y="350" text-anchor="end">k₁</text><text class="mut" x="228" y="350" text-anchor="start">c₁</text>
+    <!-- apoios neutralizador -->
+    <path data-spring2 data-neu fill="none" stroke="#6c3483" stroke-width="3" stroke-linejoin="round"/>
+    <path data-damp2 data-neu fill="none" stroke="#6c3483" stroke-width="2.4"/>
+    <text data-neu class="mut" x="118" y="228" text-anchor="end" fill="#6c3483">k_a</text><text data-neu class="mut" x="190" y="228" text-anchor="start" fill="#6c3483">c_a</text>
+    <!-- F(t) -->
+    <g data-fgrp><path d="M8 274H56" stroke="#c0392b" stroke-width="3" marker-end="url(#pv-ar)"/><text class="lab" x="30" y="266" text-anchor="middle" fill="#c0392b">F(t)</text></g>
+    <!-- massa primaria -->
+    <g data-prim><rect x="60" y="250" width="180" height="48" rx="5" fill="#dbeafc" stroke="#004a8e" stroke-width="2"/><text class="lab" x="150" y="279" text-anchor="middle">Sistema primário</text></g>
+    <!-- neutralizador -->
+    <g data-aux data-neu><rect x="95" y="150" width="110" height="40" rx="5" fill="#e7d4f0" stroke="#6c3483" stroke-width="2"/><text class="lab" x="150" y="175" text-anchor="middle" fill="#6c3483">m_a</text></g>
+    <text data-neu class="mut" x="150" y="128" text-anchor="middle" fill="#6c3483">neutralizador</text>
+    <defs><marker id="pv-ar" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6Z" fill="#c0392b"/></marker></defs>
+  </svg>
+  <div>
+    <div id="chPass" class="chart-host"></div>
+    <div class="pv-toggle">
+      <button id="pvNo" class="pv-btn">sem neutralizador</button>
+      <button id="pvYes" class="pv-btn on">com neutralizador</button>
     </div>
-    <div><div id="chImp"></div></div>
+    <div class="pv-seek">
+      <span>Ω/Ωₙ</span>
+      <input type="range" id="pvSeek" min="0.2" max="1.8" step="0.005" value="1" aria-label="frequência de excitação normalizada">
+      <b id="pvSeekV">1,00</b>
+      <button id="pvAuto" class="pv-btn">↻ varredura automática</button>
+    </div>
+    <p class="pv-cap">O neutralizador (m_a) injeta no primário uma <b>impedância mecânica</b> que, na <b>sintonia</b> (Ω≈Ω_a), fica muito alta: m_a vibra em <b>contrafase</b> e <b>"absorve"</b> a energia, com uma força que quase cancela a excitação no ponto de fixação. O pico único de ressonância <b>sem neutralizador</b> se divide em <b>dois picos menores</b> <b>com neutralizador</b>. Compare nos botões e arraste a barra em Ω/Ωₙ.</p>
   </div>
-  <p class="tiny muted" style="margin-top:2px"><b>Para levar:</b> só isola acima de √2·Ω<sub>n</sub>. Pés rígidos (Ω<sub>n</sub> alto) quase não isolam; pés elastoméricos baixam Ω<sub>n</sub> e levam r à zona de isolamento.</p>
-</section>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const root=document.getElementById('slide-passivo');if(!root)return;
+ const q=s=>root.querySelector(s), set=(el,n,v)=>el&&el.setAttribute(n,v);
+ const wn=SYS.wn,m1=SYS.m1,k1=SYS.k1;
+ const z1=0.02,c1=2*z1*m1*wn;
+ const H1=w=>cdiv(C(1,0),C(k1-m1*w*w,c1*w));
+ const mu=0.1,m2=mu*m1,aopt=1/(1+mu),wa=aopt*wn,k2=m2*wa*wa,z2=Math.sqrt(3*mu/(8*(1+mu)**3)),c2=z2*2*m2*wn;
+ const Hred=r=>Math.min(cabs(H1(r*wn))*k1,27);
+ const Hblue=r=>cabs(H2dof(r*wn,m2,k2,c2))*k1;
+ const ratio=r=>{const w=r*wn,n=cabs(C(k2,w*c2)),d=cabs(C(k2-w*w*m2,w*c2));return d>1e-9?n/d:0;};
+ // curvas estáticas
+ const rs=[],reds=[],blues=[];for(let r=0.2;r<=1.8001;r+=0.01){rs.push(r);reds.push(Hred(r));blues.push(Hblue(r));}
+ const host=document.getElementById('chPass');let chartBuilt=false;
+ const yesBtn=document.getElementById('pvYes'),noBtn=document.getElementById('pvNo');let neutr=true;
+ function applyMode(){
+   if(yesBtn)yesBtn.classList.toggle('on',neutr);if(noBtn)noBtn.classList.toggle('on',!neutr);
+   if(chartBuilt&&window.Plotly){
+     Plotly.restyle(host,{'line.color':[neutr?'#e7bdb6':'#c0392b',neutr?'#004a8e':'#b9c6d5'],'line.width':[neutr?1.6:4,neutr?4:1.6]},[0,1]);
+     Plotly.restyle(host,{'marker.opacity':[neutr?.16:1,neutr?1:.16]},[3,4]);
+   }
+ }
+ function buildChart(){if(chartBuilt||!window.Plotly||!host)return;
+   Plotly.newPlot(host,[
+     {x:rs,y:reds,mode:'lines',line:{color:'#c0392b',width:3},name:'Sem neutralizador'},
+     {x:rs,y:blues,mode:'lines',line:{color:'#004a8e',width:3},name:'Com neutralizador'},
+     {x:[1,1],y:[0,27],mode:'lines',line:{color:'#8aa0b6',width:1.5,dash:'dot'},showlegend:false,hoverinfo:'skip'},
+     {x:[1],y:[Hred(1)],mode:'markers',marker:{color:'#c0392b',size:11,line:{color:'#fff',width:1.5}},showlegend:false,hoverinfo:'skip'},
+     {x:[1],y:[Hblue(1)],mode:'markers',marker:{color:'#004a8e',size:11,line:{color:'#fff',width:1.5}},showlegend:false,hoverinfo:'skip'}
+   ],Object.assign({},BASE,{xaxis:{title:'Ω/Ωₙ (frequência normalizada)',range:[0.2,1.8]},yaxis:{title:'|H| normalizada',range:[0,27]},showlegend:true,legend:{x:.98,y:.98,xanchor:'right',yanchor:'top',bgcolor:'rgba(255,255,255,.72)',font:{size:12}}}),PCFG);
+   chartBuilt=true;applyMode();}
+ buildChart();
+ // mecânico
+ function spring(x,ya,yb,n){const seg=yb-ya-14;let d=`M${x} ${ya}L${x} ${ya+7}`;for(let j=0;j<2*n;j++){d+=`L${x+(j%2?-9:9)} ${ya+7+seg*(j+1)/(2*n+1)}`;}return d+`L${x} ${yb-7}L${x} ${yb}`;}
+ function damper(x,ya,yb){const my=(ya+yb)/2;return `M${x} ${ya}V${my+3}`+`M${x-9} ${my-9}V${my+9}H${x+9}V${my-9}`+`M${x} ${my+9}V${yb}`;}
+ function drawMech(dyP,dyA){
+   set(q('[data-prim]'),'transform',`translate(0 ${dyP})`);
+   set(q('[data-fgrp]'),'transform',`translate(0 ${dyP})`);
+   set(q('[data-spring1]'),'d',spring(100,298+dyP,392,6));
+   set(q('[data-damp1]'),'d',damper(200,298+dyP,392));
+   const vis=neutr?'visible':'hidden';root.querySelectorAll('[data-neu]').forEach(el=>el.setAttribute('visibility',vis));
+   if(neutr){
+     set(q('[data-aux]'),'transform',`translate(0 ${dyA})`);
+     set(q('[data-spring2]'),'d',spring(130,190+dyA,250+dyP,5));
+     set(q('[data-damp2]'),'d',damper(175,190+dyA,250+dyP));
+   }
+ }
+ const SP=2.2,CAPP=13,CAPG=58,SA=2.3,CAPA=34;let t0=performance.now(),lastC=0;
+ const seek=document.getElementById('pvSeek'),seekV=document.getElementById('pvSeekV'),autoBtn=document.getElementById('pvAuto');
+ let manual=true,rSel=1;const fmt=v=>v.toFixed(2).replace('.',',');
+ if(seek)seek.addEventListener('input',()=>{manual=true;rSel=+seek.value;if(seekV)seekV.textContent=fmt(rSel);if(autoBtn)autoBtn.classList.remove('on');});
+ if(autoBtn){autoBtn.onclick=()=>{manual=false;autoBtn.classList.add('on');};}
+ if(yesBtn)yesBtn.onclick=()=>{neutr=true;applyMode();};
+ if(noBtn)noBtn.onclick=()=>{neutr=false;applyMode();};
+ function frame(now){
+   const present=!root.closest('.reveal')||root.classList.contains('present');
+   if(present){
+     if(!chartBuilt)buildChart();
+     const T=(now-t0)/1000;let r;
+     if(manual){r=rSel;}
+     else{const period=20,ph=(T%period)/period,tri=ph<.5?ph*2:2-ph*2;r=0.2+1.6*tri;rSel=r;if(seek)seek.value=r;if(seekV)seekV.textContent=fmt(r);}
+     const Hb=Hblue(r),Hr=Hred(r),rat=ratio(r),wob=Math.sin(T*2*Math.PI*0.85);
+     const amp=neutr?Math.min(SP*Hb,CAPP):Math.min(SP*Hr,CAPG);
+     drawMech(amp*wob, -Math.min(SA*Hb*rat,CAPA)*wob);
+     if(chartBuilt&&now-lastC>55){lastC=now;Plotly.restyle(host,{x:[[r,r],[r],[r]],y:[[0,27],[Hr],[Hb]]},[2,3,4]);}
+   }
+   requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+ if(window.Reveal){Reveal.on('slidechanged',e=>{if(e.currentSlide===root){manual=true;if(autoBtn)autoBtn.classList.remove('on');buildChart();if(chartBuilt&&window.Plotly)Plotly.Plots.resize(host);}});}
+});
+</script></section>
 
 <section class="compact" id="slide-plate3d">
-  <h2 style="margin-bottom:3px;">Veja o problema, uma estrutura vibrando em 3D</h2>
-  <p class="tiny" style="margin:2px 0 4px"><b>Vibrar</b> é trocar energia entre <b>inércia</b> (massa) e <b>elasticidade</b> (rigidez). Antes da matemática, o fenômeno: uma placa de aço engastada deforma-se em <b>modos próprios</b> $\varphi_j(x,y)$, cada um com sua frequência $\Omega_j$. Quando a excitação bate com um $\Omega_j$, a amplitude dispara: <b>ressonância</b>. <span class="scene-tag">arraste para girar · R reinicia</span></p>
-  <div class="scene3d-bar">
-    <button class="sbtn go" id="btnPlatePlay">⏸ Pausar</button>
-    <button class="sbtn" id="btnPlateRei">↻ Reiniciar</button>
-    <button class="sbtn" id="btnPlateCine" title="a câmera orbita a placa">🎥 Cinema</button>
-    <span class="scene-tag">modo:</span>
-    <button class="sbtn" data-mode="11" data-active="1">1 · fundamental</button>
-    <button class="sbtn" data-mode="21">2 · torção</button>
-    <button class="sbtn" data-mode="22">3 · sela</button>
-    <button class="sbtn" id="btnPlateNeu" title="prende um neutralizador no antinó">➕ Neutralizador</button>
-    <span class="scene-tag" id="capPlate"></span>
+  <style>
+    #slide-plate3d h2{margin:0 0 4px}
+    #slide-plate3d .pl-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start;margin-top:4px}
+    #slide-plate3d .pl-grid>*{min-width:0}
+    #slide-plate3d #plate3d{width:100%;height:330px}
+    #slide-plate3d .scene3d-bar{margin:0 0 4px;flex-wrap:wrap;gap:5px}
+    #slide-plate3d .pl-schem{width:100%;max-width:430px;height:auto;display:block;margin:0 auto}
+    #slide-plate3d .pl-schem text{font-family:Arial,Helvetica,sans-serif;fill:#33475b;font-size:13px}
+    #slide-plate3d .pl-schem .dim{fill:#6c3483;font-weight:bold}
+    #slide-plate3d .pl-schem .bc{fill:#c0392b;font-weight:bold}
+    #slide-plate3d .pl-schem .mat{fill:#00305c;font-weight:bold}
+    #slide-plate3d .pl-cap{font-size:.6em;color:#00305c;font-weight:bold;text-align:center;margin:3px 0 0;line-height:1.25}
+    #slide-plate3d .pl-eq{background:#f5f8fc;border:1px solid #dce5ee;border-radius:9px;padding:7px 12px;margin-top:9px}
+    #slide-plate3d .pl-eq .big{text-align:center;font-size:1.0em;margin:1px 0 7px}
+    #slide-plate3d .pl-terms{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;font-size:.56em;line-height:1.26}
+    #slide-plate3d .pl-terms .k{color:#004a8e;font-weight:bold}
+    #slide-plate3d .pl-terms .m{color:#1e8449;font-weight:bold}
+    #slide-plate3d .pl-terms .w{color:#f39c12;font-weight:bold}
+    #slide-plate3d .pl-terms .f{color:#6c3483;font-weight:bold}
+  </style>
+  <h2>A estrutura e seus modos próprios</h2>
+  <div class="pl-grid">
+    <div>
+      <svg class="pl-schem" viewBox="0 0 500 290" aria-label="Placa de aço engastada: tamanho, rigidez e condições de contorno">
+        <defs><marker id="pl-ah" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#6c3483"/></marker>
+          <marker id="pl-ar" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#c0392b"/></marker>
+          <marker id="pl-am" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#00305c"/></marker></defs>
+        <!-- parede / engaste -->
+        <rect x="70" y="60" width="12" height="150" fill="#e6edf4" stroke="#8aa0b6"/>
+        <g stroke="#c0392b" stroke-width="1.3">
+          <line x1="70" y1="66" x2="60" y2="76"/><line x1="70" y1="82" x2="60" y2="92"/><line x1="70" y1="98" x2="60" y2="108"/><line x1="70" y1="114" x2="60" y2="124"/><line x1="70" y1="130" x2="60" y2="140"/><line x1="70" y1="146" x2="60" y2="156"/><line x1="70" y1="162" x2="60" y2="172"/><line x1="70" y1="178" x2="60" y2="188"/><line x1="70" y1="194" x2="60" y2="204"/></g>
+        <!-- placa -->
+        <rect x="82" y="85" width="248" height="100" rx="2" fill="#dbeafc" stroke="#004a8e" stroke-width="2"/>
+        <rect x="82" y="185" width="248" height="11" fill="#b9d4f0" stroke="#004a8e" stroke-width="1.5"/>
+        <!-- dimensão a (comprimento) -->
+        <line x1="82" y1="214" x2="330" y2="214" stroke="#6c3483" stroke-width="1.3" marker-start="url(#pl-ah)" marker-end="url(#pl-ah)"/>
+        <text class="dim" x="206" y="230" text-anchor="middle">a (comprimento)</text>
+        <!-- dimensão b (largura) -->
+        <line x1="350" y1="85" x2="350" y2="185" stroke="#6c3483" stroke-width="1.3" marker-start="url(#pl-ah)" marker-end="url(#pl-ah)"/>
+        <text class="dim" x="356" y="138" text-anchor="start">b</text>
+        <!-- espessura h -->
+        <line x1="344" y1="185" x2="344" y2="196" stroke="#6c3483" stroke-width="1.3" marker-start="url(#pl-ah)" marker-end="url(#pl-ah)"/>
+        <text class="dim" x="360" y="196" text-anchor="start">h (espessura)</text>
+        <!-- engaste label + seta -->
+        <text class="bc" x="40" y="250" text-anchor="start">condições de contorno:</text>
+        <text class="bc" x="40" y="266" text-anchor="start">bordo engastado</text>
+        <line x1="76" y1="245" x2="76" y2="212" stroke="#c0392b" stroke-width="1.3" marker-end="url(#pl-ar)"/>
+        <!-- material / rigidez label + seta -->
+        <text class="mat" x="206" y="55" text-anchor="middle">Aço: rigidez E, massa ρ</text>
+        <line x1="206" y1="60" x2="206" y2="83" stroke="#00305c" stroke-width="1.3" marker-end="url(#pl-am)"/>
+      </svg>
+      <p class="pl-cap">Defina a placa: <span style="color:#6c3483">tamanho</span>, <span style="color:#00305c">rigidez</span> e <span style="color:#c0392b">condições de contorno</span>.</p>
+      <div class="pl-eq fragment" data-fragment-index="2">
+        <div class="big">$(\textcolor{#004a8e}{\mathbf{K}}-\textcolor{#f39c12}{\Omega_j^{2}}\,\textcolor{#1e8449}{\mathbf{M}})\,\textcolor{#6c3483}{\boldsymbol{\varphi}_j}=\mathbf{0}$</div>
+        <div class="pl-terms">
+          <div><span class="k">K</span> (rigidez): da rigidez E, do tamanho e das condições de contorno.</div>
+          <div><span class="m">M</span> (inércia): da massa, densidade ρ e tamanho.</div>
+          <div><span class="w">Ω<sub>j</sub></span>: as frequências naturais (autovalores).</div>
+          <div><span class="f">φ<sub>j</sub></span>: os modos próprios (autovetores), o que a animação mostra.</div>
+        </div>
+      </div>
+    </div>
+    <div class="fragment" data-fragment-index="1">
+      <div class="scene3d-bar">
+        <button class="sbtn go" id="btnPlatePlay">⏸ Pausar</button>
+        <button class="sbtn" id="btnPlateRei">↻ Reiniciar</button>
+        <button class="sbtn" id="btnPlateCine" title="a câmera orbita a placa">🎥 Cinema</button>
+        <span class="scene-tag">modo:</span>
+        <button class="sbtn" data-mode="11" data-active="1">1 · fundamental</button>
+        <button class="sbtn" data-mode="21">2 · torção</button>
+        <button class="sbtn" data-mode="22">3 · sela</button>
+        <span class="scene-tag" id="capPlate"></span>
+      </div>
+      <div id="plate3d" class="scene-host"></div>
+      <p class="pl-cap">A placa se deforma em <b>modos próprios</b> φ<sub>j</sub>(x,y), cada um com sua frequência Ω<sub>j</sub>.</p>
+    </div>
   </div>
-  <div id="plate3d" class="scene-host" style="height:430px;"></div>
-  <p class="scene-cap">Cada <b>modo</b> é uma forma de vibrar com sua frequência. O neutralizador (bloco vermelho) é <b>sintonizado para um modo</b> e vibra em <b>contrafase</b>, drenando a energia daquele pico. É por isso que, na estrutura real (MGL), controlamos <b>modo a modo</b>.</p>
 </section>
 
 <section class="compact">
