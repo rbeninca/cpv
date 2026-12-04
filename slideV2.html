@@ -493,9 +493,16 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="box tip fragment"><b>O harmônico é o tijolo:</b> por Fourier, todo sinal é soma de harmônicos. Resolvido o harmônico, a FRF resolve o resto. A <b>transformada de Fourier</b> leva do tempo à frequência ($F(\Omega)=\int f(t)e^{-i\Omega t}dt$); no computador é a <b>DFT/FFT</b>: cuidado com <i>aliasing</i> acima da dobra $f_d=1/2T$.</div>
 </section>
 
-<section class="compact">
+<section class="compact" id="slide-harm"><style>
+#slide-harm p{margin:4px 0}
+#slide-harm .formula{margin:4px 0;padding:5px 10px}
+#slide-harm .katex-display{margin:3px 0}
+#slide-harm .box.ana{margin:5px 0;padding:7px 12px}
+#slide-harm .equation-key{margin-top:3px}
+#slide-harm .speaker{margin-top:4px}
+</style>
   <h2>O sinal harmônico e o modelo complexo</h2>
-  <p>Três formas equivalentes de escrever um harmônico (notação do professor):</p>
+  <p>Três formas equivalentes de escrever um harmônico (notação do professor), com frequência angular $\Omega=2\pi f$ ($f$ em Hz):</p>
   <div class="formula tiny">$$f(t)=A(\Omega)\cos\Omega t+B(\Omega)\sin\Omega t=P(\Omega)\cos\!\big(\Omega t-\varphi(\Omega)\big)$$</div>
   <p class="tiny">O <b>modelo de exponenciais complexas</b> (via Euler) compacta tudo em um número complexo:</p>
   <div class="formula tiny fragment">$$f(t)=F(\Omega)e^{i\Omega t}+F^{*}(\Omega)e^{-i\Omega t},\qquad F(\Omega)=\frac{A(\Omega)-iB(\Omega)}{2}$$</div>
@@ -505,9 +512,10 @@ document.addEventListener('DOMContentLoaded',function(){
     <tr><td>Amplitude da força</td><td>comprimento do ponteiro</td><td>$|F|$</td></tr>
     <tr><td>Fase inicial</td><td>ângulo de partida</td><td>$\varphi$ em $e^{i\varphi}$</td></tr>
     <tr><td>Frequência</td><td>velocidade de giro</td><td>$\Omega$ em $e^{i\Omega t}$</td></tr>
-    <tr><td><b>Derivar no tempo</b></td><td>girar $90^{\circ}$ e esticar por $\Omega$</td><td><b>multiplicar por $i\Omega$</b></td></tr>
+    <tr><td><b>Derivar no tempo</b> ($\dot{x}$)</td><td>girar $90^{\circ}$ e esticar por $\Omega$</td><td><b>multiplicar por $i\Omega$</b></td></tr>
+    <tr><td><b>Derivar duas vezes</b> ($\ddot{x}$)</td><td>girar $180^{\circ}$ e esticar por $\Omega^{2}$</td><td><b>multiplicar por $-\Omega^{2}$</b></td></tr>
   </table>
-  <div class="speaker">Falar: essa representação é o motor de toda a análise no domínio da frequência, derivar vira multiplicar por $i\Omega$.</div>
+  <div class="speaker">Falar: essa representação é o motor de toda a análise no domínio da frequência, derivar vira multiplicar por $i\Omega$ (e derivar duas vezes, por $-\Omega^2$).</div>
 </section>
 
 <section class="compact" id="slide-1dof">
@@ -603,7 +611,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <h2>Laboratório 3, Teoria dos Pontos Fixos (Den Hartog)</h2>
   <p class="tiny">Todas as curvas de resposta, para <b>qualquer</b> $c_2$, passam por <b>dois pontos fixos P e Q</b>. A sintonia ótima os iguala em altura; o amortecimento ótimo faz os picos passarem por eles com <b>tangente horizontal</b>.</p>
   <div class="lab">
-    <div><div id="chFP" class="chart-host" style="height:300px"></div></div>
+    <div><div id="chFP" class="chart-host" style="height:560px"></div></div>
     <div>
       <div class="controls">
         <label>Razão de massas $\mu$ = <span class="val" id="muFPv">0.10</span>
@@ -645,7 +653,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <span class="scene-tag" id="capProj"></span>
   </div>
   <div class="lab">
-    <div><div id="chProj" class="chart-host" style="height:300px"></div></div>
+    <div><div id="chProj" class="chart-host" style="height:500px"></div></div>
     <div>
       <table class="live-tab" id="projTab" style="margin-bottom:6px">
         <tr><th>Fase</th><th>α</th><th>ξ₂|<sub>Ωa</sub></th><th>f<sub>custo</sub>=máx|X₁/X_est|</th></tr>
@@ -1242,7 +1250,7 @@ const Hprim=w=>cdiv(C(1,0),C(-SYS.m1*w*w+SYS.k1,0));
     for(let i=1;i<c0.y.length;i++){const d1=c0.y[i-1]-cinf.y[i-1],d2=c0.y[i]-cinf.y[i];if(d1===0||d1*d2<0){pts.push({x:c0.x[i],y:(c0.y[i]+cinf.y[i])/2});}}
     if(pts.length>=2){traces.push({x:[pts[0].x,pts[pts.length-1].x],y:[pts[0].y,pts[pts.length-1].y],mode:'markers+text',text:['P','Q'],textposition:'top center',marker:{color:'#00305c',size:9,symbol:'circle'},showlegend:false});}
     const peak=Math.sqrt(1+2/mu);
-    Plotly.react('chFP',traces,Object.assign({},BASE,{title:{text:'Pontos fixos P e Q (sintonia α_opt)',font:{size:12}},xaxis:{title:'Ω/Ωₙ',range:[0.6,1.45]},yaxis:{title:'|H₁₁·k₁|',range:[0,Math.min(16,peak*2.4)]},showlegend:false}),PCFG);
+    Plotly.react('chFP',traces,Object.assign({},BASE,{title:{text:'Pontos fixos P e Q (sintonia α_opt)',font:{size:12}},xaxis:{title:'Ω/Ωₙ',range:[0.6,1.45]},yaxis:{title:'|H₁₁·k₁|',range:[0,Math.min(24,peak*4)]},showlegend:false}),PCFG);
     ro.innerHTML='μ='+mu.toFixed(2)+' → α_opt='+a0.toFixed(3)+', ξ₂_opt='+zopt.toFixed(3)+' (referido a Ωₙ). Pico ótimo ≈ <b>√(1+2/μ)='+peak.toFixed(2)+'×</b>. Em α_opt, <b>P e Q têm a mesma altura</b> e todas as curvas passam por eles.';
   }
   muS.oninput=()=>{muV.textContent=(+muS.value).toFixed(2);build();};muV.textContent=(+muS.value).toFixed(2);build();
