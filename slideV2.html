@@ -3,188 +3,1365 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Projeto ótimo de neutralizadores no LAVIBS-ND — Aula 7</title>
+  <title>Controle Passivo de Vibrações: A disciplina, do sinal ao neutralizador ótimo</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/css/print/pdf.css" media="print">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
   <style>
     :root{--azul:#004a8e;--escuro:#00305c;--claro:#eaf3fb;--verde:#1e8449;--ouro:#f39c12;--vermelho:#c0392b;--cinza:#526274;--roxo:#6c3483}
     .reveal{font-family:Arial,Helvetica,sans-serif;color:#263548}
-    .reveal .slides>section{padding:0 20px 6px;top:0!important;text-align:left;box-sizing:border-box}
+    .reveal .slides>section{padding:0 18px 6px;top:0!important;text-align:left;box-sizing:border-box}
     .reveal .slides>section>:first-child{margin-top:0!important}
     .reveal h1,.reveal h2{color:var(--azul);font-weight:800;text-transform:uppercase}
-    .reveal h1{font-size:1.75em;margin:0 0 8px}
-    .reveal h2{font-size:1.1em;border-bottom:3px solid var(--azul);display:inline-block;padding-bottom:4px;margin:0 0 6px}
-    .reveal h3{color:var(--escuro);font-size:.82em;margin:6px 0 3px}
-    .reveal p{margin:5px 0}.reveal li{margin:4px 0}
-    .tiny{font-size:.64em}.muted{color:#68788a}.accent{color:var(--azul);font-weight:bold}
-    .center{text-align:center!important}
-    .tag{display:inline-block;background:#e5f0fa;color:var(--escuro);border-radius:12px;padding:3px 10px;font-size:.62em;font-weight:bold;margin:2px 2px}
-    .box{background:var(--claro);border-left:6px solid var(--azul);padding:7px 11px;border-radius:5px;margin:6px 0;font-size:.6em;line-height:1.32}
-    .ok{background:#eef8f1;border-left-color:var(--verde)}
-    .tip{background:#fff8e8;border-left-color:var(--ouro)}
-    .ana{background:#f4ecf7;border-left-color:var(--roxo)}.ana b{color:var(--roxo)}
-    .card{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:9px 12px;box-shadow:0 3px 10px #20385014}
-    .sw{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start;margin-top:4px}
-    .sw.wide{grid-template-columns:1fr}
-    .sw>*,.two-img>*{min-width:0}
-    .sw img,.shot img{width:100%;max-width:100%;max-height:470px;object-fit:contain;display:block;border:1px solid #cfdae5;border-radius:8px;box-shadow:0 3px 12px #20385018;background:#fff}
-    .two-img{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .two-img img{max-height:330px}
-    .cap{font-size:.6em;color:#68788a;text-align:center;margin:3px 0 0}
-    ul.clean{font-size:.56em;line-height:1.3;margin:2px 0 0;padding-left:16px}
-    ul.clean li{margin:6px 0}
-    ul.clean b{color:var(--azul)}
-    table{width:100%;border-collapse:collapse;font-size:.62em;margin-top:6px}
-    th{background:var(--azul);color:#fff}th,td{border:1px solid #d8e0e8;padding:4px 7px;vertical-align:top}
+    .reveal h1{font-size:1.85em;margin:0 0 6px}
+    .reveal h2{font-size:1.15em;border-bottom:3px solid var(--azul);display:inline-block;padding-bottom:4px;margin:0 0 6px}
+    .reveal h3{color:var(--escuro);font-size:.8em;margin:7px 0 4px}
+    .reveal p{margin:6px 0}.reveal li{margin:4px 0}
+    .compact{font-size:.76em}.tiny{font-size:.64em}.center{text-align:center!important}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+    .cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+    .card{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:10px 13px;box-shadow:0 3px 10px #20385014}
+    .card h3{margin-top:0}
+    /* mini-ilustrações animadas (cards de classificação) */
+    .mini{width:100%;height:54px;display:block;margin:4px 0 6px;color:var(--cinza)}
+    .mini *{transform-box:fill-box;transform-origin:center}
+    @keyframes miniBob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+    @keyframes miniPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+    @keyframes miniSlide{0%,100%{transform:translateX(0)}50%{transform:translateX(11px)}}
+    .reveal .mini .bob{animation:miniBob 1.7s ease-in-out infinite}
+    .reveal .mini .sig{animation:miniPulse 1.1s ease-in-out infinite}
+    .reveal .mini .piston{animation:miniSlide 1.9s ease-in-out infinite}
+    @media(prefers-reduced-motion:reduce){.reveal .mini *{animation:none!important}}
+    .box{background:var(--claro);border-left:6px solid var(--azul);padding:9px 13px;border-radius:5px;margin:7px 0}
+    .tip{background:#fff8e8;border-left-color:var(--ouro)}.ok{background:#eef8f1;border-left-color:var(--verde)}
+    .warn{background:#fdf1ef;border-left-color:var(--vermelho)}.ana{background:#f4ecf7;border-left-color:var(--roxo)}
+    .ana b{color:var(--roxo)}
+    .formula{background:#f5f8fc;border:1px solid #dce5ee;border-radius:8px;padding:8px 12px;margin:7px 0;text-align:center}
+    .steps{counter-reset:passo;list-style:none;padding:0!important}
+    .steps li{counter-increment:passo;background:#f8fafc;border-left:4px solid #9fbedd;padding:5px 10px;margin:5px 0}
+    .steps li:before{content:counter(passo) ". ";font-weight:bold;color:var(--azul)}
+    table{width:100%;border-collapse:collapse;font-size:.66em;margin-top:7px}
+    th{background:var(--azul);color:#fff}th,td{border:1px solid #d8e0e8;padding:5px 7px;vertical-align:top}
     tr:nth-child(even) td{background:#f5f8fb}
-    .flow{display:flex;align-items:stretch;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}
-    .flow .node{background:#f3f7fb;border:2px solid #b9cee2;border-radius:8px;padding:6px 8px;text-align:center;font-size:.6em;min-width:76px}
-    .flow .arrow{align-self:center;color:var(--azul);font-weight:bold}
+    .tag{display:inline-block;background:#e5f0fa;color:var(--escuro);border-radius:12px;padding:3px 10px;font-size:.7em;font-weight:bold;margin:2px}
+    .divider{background:var(--azul)!important;color:#fff;text-align:center!important;padding-top:150px!important}
+    .divider h1{color:#fff!important}.divider p{font-size:1.02em}.divider .tag{background:#ffffff26;color:#fff}
+    .divider .num{font-size:3.2em;font-weight:900;opacity:.25;line-height:1}
+    .equation-key td:first-child{font-weight:bold;color:var(--azul);white-space:nowrap}
+    .muted{color:#68788a}.accent{color:var(--azul);font-weight:bold}
+    .flow{display:flex;align-items:stretch;justify-content:center;gap:7px;margin:12px 0;flex-wrap:wrap}
+    .flow .node{flex:1;min-width:90px;background:#f3f7fb;border:2px solid #b9cee2;border-radius:8px;padding:8px;text-align:center;font-size:.86em}
+    .flow .arrow{align-self:center;color:var(--azul);font-weight:bold;font-size:1.2em}
+    .speaker{font-size:.55em;color:#6b7888;border-top:1px dashed #ccd6df;margin-top:9px;padding-top:5px}
     .reveal .slide-number{background:var(--azul);color:#fff;padding:4px 9px;border-radius:4px}
-    .legend{font-size:.68em;margin-top:4px}
-    .legend b.r{color:var(--vermelho)}.legend b.b{color:var(--azul)}
+    .topbar{position:fixed;right:15px;top:12px;z-index:30}
+    .topbar button{background:var(--azul);color:white;border:0;border-radius:6px;padding:7px 12px;font-weight:bold;cursor:pointer}
+    .lab{display:grid;grid-template-columns:1.05fr 1fr;gap:13px;align-items:start}
+    .stage{border:1px solid #cfdae5;border-radius:10px;background:#eef5fb;box-shadow:0 3px 12px #20385018;overflow:hidden}
+    .chart-host{border:1px solid #cfdae5;border-radius:10px;overflow:hidden;background:#fff;height:290px}
+    canvas.anim{display:block;width:100%}
+    .controls{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0;align-items:center}
+    .controls button{border:1px solid #aec4d8;background:#fff;color:var(--escuro);border-radius:6px;padding:5px 9px;font-weight:bold;cursor:pointer;font-size:.74em}
+    .controls button:hover{background:#e9f3fb}.controls button.go{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .controls label{font-size:.63em;color:#556779;display:flex;flex-direction:column;gap:2px;min-width:112px}
+    .controls select{border:1px solid #aec4d8;border-radius:6px;padding:4px;font-size:.9em}
+    .controls input[type=range]{accent-color:var(--azul);width:100%}
+    .controls .val{font-weight:bold;color:var(--azul)}
+    .readout{font-size:.63em;background:#f5f8fb;border-radius:7px;padding:7px 9px;min-height:36px;margin-top:5px}
+    .legend{display:flex;gap:11px;flex-wrap:wrap;font-size:.58em;margin:3px 0}
+    .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+    .imgcard{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:5px;box-shadow:0 3px 10px #20385014}
+    .imgcard img{width:100%;border-radius:6px;display:block}
+    .imgcap{font-size:.58em;color:#6b7888;text-align:center;margin-top:3px}
+    .reveal section img{margin:0}
+    .big{font-size:1.12em}
+    /* ---- cenas 3D conceituais + animações por fases ---- */
+    .scene3d-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 5px}
+    .sbtn{border:1px solid #aec4d8;background:#fff;color:var(--escuro);border-radius:6px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:.62em;line-height:1.2}
+    .sbtn:hover{background:#e9f3fb}
+    .sbtn.go{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .sbtn.on{background:var(--ouro);color:#3a2a00;border-color:var(--ouro)}
+    .sbtn[data-active="1"]{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .scene3d-bar select{border:1px solid #aec4d8;border-radius:6px;padding:3px 5px;font-size:.62em;font-weight:700;color:var(--escuro)}
+    .scene-host{border:1px solid #cfdae5;border-radius:10px;overflow:hidden;background:#fbfdff}
+    .scene-cap{font-size:.62em;color:#5a6a7c;margin:4px 0 0}
+    .scene-cap b{color:var(--azul)}
+    .scene-tag{font-size:.6em;font-weight:800;color:#48566b;margin-left:6px}
+    /* fases (resoluções passo a passo) */
+    .phase-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:3px 0}
+    .phase-step{border:1px solid #c3d2e2;background:#fff;color:#51607180;border-radius:20px;padding:3px 11px;font-size:.6em;font-weight:800;color:#51607f}
+    .phase-step[data-on="1"]{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .live-tab{width:100%;border-collapse:collapse;font-size:.56em}
+    .live-tab th{background:var(--azul);color:#fff;padding:3px 5px;font-weight:700}
+    .live-tab td{border:1px solid #dbe3ec;padding:2px 5px;text-align:center}
+    .live-tab td.hl{background:#fff6d9;font-weight:800}
+    .live-tab tr.best td{background:#e8f6ee}
+    .live-tab tr.pick td{color:var(--vermelho);font-weight:800}
+    @media print{.topbar{display:none}.speaker{display:block}}
   </style>
 </head>
 <body>
+<div class="topbar"><button id="pdf">📄 Gerar PDF</button></div>
 <div class="reveal"><div class="slides">
 
-<!-- 1 — CAPA -->
-<section>
-  <h1>Projeto ótimo de neutralizadores</h1>
-  <p class="accent" style="font-size:.92em;margin-top:-2px">Aula 7 · laboratório · software <b>LAVIBS-ND</b> (GVIBS/UFPR)</p>
-  <p style="font-size:.7em;margin:4px 0">Como se projeta, na prática, um <b>neutralizador dinâmico viscoelástico (NDV)</b> para uma estrutura real (aqui: uma <b>linha de transmissão</b>), passo a passo, até a FRF controlada.</p>
-  <div class="flow" style="margin:6px 0">
-    <div class="node">1 · Inicialização<br><span class="muted">modelo + modos</span></div><span class="arrow">→</span>
-    <div class="node">2 · Estrutura<br><span class="muted">params. modais</span></div><span class="arrow">→</span>
-    <div class="node">3 · Neutralizador<br><span class="muted">dispositivo</span></div><span class="arrow">→</span>
-    <div class="node">4 · Cálculo<br><span class="muted">otimização</span></div><span class="arrow">→</span>
-    <div class="node">5 · Material<br><span class="muted">a borracha</span></div><span class="arrow">→</span>
-    <div class="node">6 · Resolver<br><span class="muted">resultados</span></div>
-  </div>
-  <div class="box ana" style="font-size:.74em;margin:5px 0"><b>Foco:</b> o neutralizador é o centro de tudo. Todas as abas do software existem para responder a uma pergunta: <i>qual dispositivo, com qual material e sintonia, derruba os picos de vibração da estrutura?</i></div>
-  <p class="tiny muted" style="margin:3px 0 0">Software do Grupo de Pesquisa de Vibrações e Som em Sistemas Mecânicos (GVIBS), UFPR. Projeto de exemplo: linha de transmissão.</p>
+<section class="center">
+  <h1>Controle Passivo de Vibrações</h1>
+  <p class="big" style="margin-top:4px">A disciplina inteira: <b>do sinal ao neutralizador dinâmico ótimo</b></p>
+  <p style="margin-top:22px">
+    <span class="tag">UFPR · PPGEM · DEMEC</span>
+    <span class="tag">Apresentação Final</span>
+    <span class="tag">Conteúdo da unidade</span>
+  </p>
+  <div style="margin-top:24px;font-size:.82em"><b>Alunos:</b><br>Mariana Ortiz<br>Romulo de Aguiar Beninca</div>
+  <p class="muted" style="font-size:.74em;margin-top:4px"><b>Professor:</b> Prof. Dr. Carlos Alberto Bavastri</p>
+  <p class="muted" style="font-size:.64em;margin-top:16px">Baseada nos slides e na sequência de aulas da disciplina · notação do professor · use ← → · os gráficos reagem aos controles.</p>
 </section>
 
-<!-- 2 — O NEUTRALIZADOR -->
-<section>
-  <h2>O neutralizador deste estudo</h2>
-  <div class="sw">
-    <div class="shot"><img src="figuras/aula7/neutralizer.png" alt="Aba Neutralizer data do LAVIBS-ND">
-      <p class="cap">Aba <b>Neutralizer data</b>: 1 absorvedor viscoelástico, tipo <i>Simple</i>, na posição nodal 75.</p></div>
+<section class="compact" id="slide-def">
+  <style>
+    #slide-def h2{font-size:1.12em;margin:0 0 6px}
+    #slide-def .box.ana{font-size:.9em!important;line-height:1.32!important;padding:8px 13px;margin:4px 0}
+    #slide-def .cols3{margin-top:9px!important;gap:10px}
+    #slide-def .card{padding:7px 11px}
+    #slide-def .card h3{margin:0 0 1px;font-size:.96em}
+    #slide-def .card .mini{height:38px;margin:2px 0 4px}
+    #slide-def .card p{font-size:.8em;line-height:1.26;margin:3px 0}
+    #slide-def .card p.muted{font-size:.74em;margin-top:2px}
+    #slide-def .box.fragment{font-size:.8em;line-height:1.3;padding:7px 11px;margin:8px 0 0}
+    #slide-def>.tiny.muted{font-size:.62em;margin-top:5px}
+    #slide-def .tag{font-size:.58em;padding:2px 9px;margin:0 0 2px}
+    #slide-def h2{margin:0 0 4px}
+    #slide-def .box.ana{padding:6px 12px!important;font-size:.86em!important;line-height:1.28!important;margin:3px 0!important}
+    #slide-def .cols3{margin-top:7px!important}
+    #slide-def .card{padding:6px 10px!important}
+    #slide-def .card .mini{height:30px!important;margin:2px 0 3px!important}
+    #slide-def .card p{line-height:1.2!important;margin:2px 0!important}
+    #slide-def .box.fragment{margin:5px 0 0!important;font-size:.72em!important;padding:6px 11px!important}
+    #slide-def>.tiny.muted{margin-top:3px;font-size:.6em!important}
+  </style>
+  <span class="tag">Parte 1 · O problema</span>
+  <h2 style="margin-top:2px">O que é controle passivo de vibrações?</h2>
+  <div class="box ana" style="font-size:1.04em;line-height:1.5">
+    O <b>controle passivo</b> <b>atenua as oscilações</b> de um sistema mecânico
+    numa <b>faixa de frequências de interesse</b>, <b>sem energia externa</b> nem <b>eletrônica de controle</b>.
+  </div>
+  <div class="cols3" style="margin-top:14px">
+    <div class="card fragment fade-up"><h3>Passivo</h3>
+      <svg class="mini" viewBox="0 0 90 58" aria-hidden="true"><line x1="14" y1="7" x2="76" y2="7" stroke="currentColor" stroke-opacity=".45" stroke-width="2"/><g class="bob"><path d="M45 7 L38 15 L52 21 L38 27 L52 33 L45 39" fill="none" stroke="var(--azul)" stroke-width="2.4"/><rect x="34" y="39" width="22" height="13" rx="3" fill="var(--azul)"/></g></svg>
+      <p>Só <b>massa, rigidez e amortecimento</b>. Sem energia, sensor ou atuador. Foco da disciplina.</p>
+      <p class="muted">Ex.: neutralizador dinâmico, coxim de borracha, amortecedor de massa sintonizada do Taipei 101.</p></div>
+    <div class="card fragment fade-up"><h3>Ativo</h3>
+      <svg class="mini" viewBox="0 0 120 58" aria-hidden="true"><rect x="6" y="21" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="49" y="21" width="22" height="16" rx="3" fill="var(--azul)"/><rect x="92" y="21" width="22" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><line x1="28" y1="29" x2="49" y2="29" stroke="currentColor" stroke-width="2"/><line x1="71" y1="29" x2="92" y2="29" stroke="currentColor" stroke-width="2"/><circle class="sig" cx="60" cy="12" r="4.5" fill="var(--ouro)"/></svg>
+      <p>Sensor, controlador e atuador alteram a resposta em tempo real. Versátil, porém complexo e dependente de energia.</p>
+      <p class="muted">Ex.: suspensão ativa de veículos, controle de vibração em asas, isolamento de bancadas ópticas.</p></div>
+    <div class="card fragment fade-up"><h3>Semiativo</h3>
+      <svg class="mini" viewBox="0 0 110 58" aria-hidden="true"><rect x="20" y="19" width="50" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="29" x2="20" y2="29" stroke="currentColor" stroke-width="3"/><g class="piston"><rect x="40" y="22" width="8" height="14" fill="var(--azul)"/><line x1="48" y1="29" x2="92" y2="29" stroke="var(--azul)" stroke-width="3"/></g></svg>
+      <p>Ajusta <b>propriedades</b> (ex.: amortecimento variável) com pouca energia. Meio-termo entre os dois.</p>
+      <p class="muted">Ex.: amortecedor magneto-reológico (MR), suspensão de amortecimento variável.</p></div>
+  </div>
+  <div class="box fragment fade-up"><b>Por que importa:</b> o <b>neutralizador dinâmico</b> age por <b>força de reação e dissipação</b>, injetando impedância mecânica numa banda definida. A própria vibração o alimenta. Famílias passivas: <b>isolar</b>, <b>amortecer</b> e <b>neutralizar</b> (absorvedor sintonizado), esta última o foco da disciplina.</div>
+  <p class="tiny muted">Classificação e definição conforme a literatura adotada nos materiais do Prof. Carlos Bavastri: <b>KORENEV, B.G.; REZNIKOV, L.M. <i>Dynamic Vibration Absorbers: Theory and Technical Applications</i>. Wiley, New York, 1993.</b></p>
+</section>
+
+<section class="compact" id="slide-impressora">
+  <style>
+    #slide-impressora h2{margin:0 0 4px}
+    #slide-impressora .imp-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:18px;align-items:start;margin-top:8px}
+    #slide-impressora .imp-svg{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
+    #slide-impressora #chImp{width:100%;height:410px}
+    #slide-impressora .formula{margin:6px 0 2px;padding:5px 10px}
+    #slide-impressora .imp-read{font-size:.78em;margin-top:7px;min-height:3em;line-height:1.3}
+    #slide-impressora .scene3d-bar{margin-top:8px;justify-content:center}
+    #slide-impressora .imphead{animation:impBob 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+    @keyframes impBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+    @media(prefers-reduced-motion:reduce){#slide-impressora .imphead{animation:none}}
+  </style>
+  <h2>Um exemplo do dia a dia: a impressora 3D</h2>
+  <p class="tiny" style="margin:2px 0 0">Os <b>pés de borracha</b> de uma impressora 3D são controle passivo puro: isolam a vibração do cabeçote sem energia nem sensor. Mas isolar <b>depende da frequência</b> Ω.</p>
+  <div class="imp-grid">
     <div>
-      <ul class="clean">
-        <li><b>Dispositivo:</b> um <b>absorvedor viscoelástico</b> (viscoelastic absorber), o neutralizador dinâmico (NDV).</li>
-        <li><b>Quantidade:</b> 1 dispositivo, tipo <i>Simple</i> (massa + camada de borracha).</li>
-        <li><b>Onde:</b> acoplado num <b>nó</b> da estrutura (posição 75), escolhido pelo usuário.</li>
-        <li><b>O que se otimiza:</b> a <b>frequência de sintonia</b> do neutralizador, dentro de 10–80 Hz.</li>
-      </ul>
-      <div class="box tip"><b>Ideia física:</b> o NDV é um pequeno oscilador sintonizado. Ele "rouba" a energia da vibração na frequência-alvo e a <b>dissipa na borracha</b>, sem energia externa e sem sensor.</div>
+      <svg class="imp-svg" viewBox="0 0 250 212" aria-label="Impressora 3D sobre pés elastoméricos, modelo massa-mola-amortecedor">
+        <!-- mesa / chão -->
+        <rect x="18" y="190" width="214" height="9" rx="2" fill="#e6edf4" stroke="#8aa0b6" stroke-width="1"/>
+        <g stroke="#8aa0b6" stroke-width="1"><line x1="26" y1="199" x2="20" y2="207"/><line x1="52" y1="199" x2="46" y2="207"/><line x1="78" y1="199" x2="72" y2="207"/><line x1="104" y1="199" x2="98" y2="207"/><line x1="130" y1="199" x2="124" y2="207"/><line x1="156" y1="199" x2="150" y2="207"/><line x1="182" y1="199" x2="176" y2="207"/><line x1="208" y1="199" x2="202" y2="207"/></g>
+        <!-- pés: mola + amortecedor -->
+        <path d="M72 158 L72 164 L63 168 L81 173 L63 178 L81 183 L72 186 L72 190" fill="none" stroke="var(--azul)" stroke-width="2"/>
+        <g stroke="var(--azul)" stroke-width="2" fill="none"><line x1="178" y1="158" x2="178" y2="170"/><rect x="170" y="170" width="16" height="12" fill="#eaf1f8"/><line x1="178" y1="176" x2="178" y2="190"/></g>
+        <!-- corpo da impressora -->
+        <rect x="46" y="128" width="158" height="30" rx="4" fill="#fff" stroke="var(--azul)" stroke-width="2"/>
+        <line x1="66" y1="128" x2="66" y2="78" stroke="var(--azul)" stroke-width="2"/>
+        <line x1="184" y1="128" x2="184" y2="78" stroke="var(--azul)" stroke-width="2"/>
+        <line x1="66" y1="80" x2="184" y2="80" stroke="var(--azul)" stroke-width="2"/>
+        <rect x="104" y="112" width="42" height="18" rx="2" fill="#dfe8f2" stroke="var(--azul)" stroke-width="1.5"/>
+        <!-- cabeçote que vibra -->
+        <g class="imphead"><rect x="112" y="74" width="26" height="14" rx="2" fill="var(--azul)"/><path d="M119 88 L131 88 L125 97 Z" fill="var(--ouro)"/></g>
+        <!-- seta de excitação -->
+        <g stroke="var(--vermelho)" stroke-width="1.6" fill="var(--vermelho)"><line x1="150" y1="70" x2="150" y2="100"/><path d="M150 66 l-4 7 l8 0 Z"/><path d="M150 104 l-4 -7 l8 0 Z"/></g>
+        <text x="156" y="88" font-size="11" fill="var(--vermelho)">Ω</text>
+        <!-- rótulos -->
+        <text x="125" y="147" font-size="9" fill="#33475b" text-anchor="middle">impressora (m)</text>
+        <text x="40" y="176" font-size="9" fill="var(--azul)" text-anchor="end">pés k, c</text>
+        <text x="125" y="209" font-size="9" fill="#5a6b7c" text-anchor="middle">mesa / chão</text>
+      </svg>
+      <div class="formula tiny">$T(r)=\sqrt{\dfrac{1+(2\xi r)^2}{(1-r^2)^2+(2\xi r)^2}}$</div>
+      <div class="tiny muted" style="text-align:center;margin-top:-2px">com $r=\Omega/\Omega_n$ e $\Omega_n=\sqrt{k/m}$ dos pés</div>
+      <div class="scene3d-bar"><button class="sbtn" id="btnImpR">Pé rígido</button><button class="sbtn go" id="btnImpE">Pé elastomérico</button></div>
+      <div class="imp-read" id="impRead"></div>
+    </div>
+    <div><div id="chImp"></div></div>
+  </div>
+  <p class="tiny muted" style="margin-top:2px"><b>Para levar:</b> só isola acima de √2·Ω<sub>n</sub>. Pés rígidos (Ω<sub>n</sub> alto) quase não isolam; pés elastoméricos baixam Ω<sub>n</sub> e levam r à zona de isolamento.</p>
+</section>
+
+<section class="compact" id="slide-plate3d">
+  <h2 style="margin-bottom:3px;">Veja o problema, uma estrutura vibrando em 3D</h2>
+  <p class="tiny" style="margin:2px 0 4px"><b>Vibrar</b> é trocar energia entre <b>inércia</b> (massa) e <b>elasticidade</b> (rigidez). Antes da matemática, o fenômeno: uma placa de aço engastada deforma-se em <b>modos próprios</b> $\varphi_j(x,y)$, cada um com sua frequência $\Omega_j$. Quando a excitação bate com um $\Omega_j$, a amplitude dispara: <b>ressonância</b>. <span class="scene-tag">arraste para girar · R reinicia</span></p>
+  <div class="scene3d-bar">
+    <button class="sbtn go" id="btnPlatePlay">⏸ Pausar</button>
+    <button class="sbtn" id="btnPlateRei">↻ Reiniciar</button>
+    <button class="sbtn" id="btnPlateCine" title="a câmera orbita a placa">🎥 Cinema</button>
+    <span class="scene-tag">modo:</span>
+    <button class="sbtn" data-mode="11" data-active="1">1 · fundamental</button>
+    <button class="sbtn" data-mode="21">2 · torção</button>
+    <button class="sbtn" data-mode="22">3 · sela</button>
+    <button class="sbtn" id="btnPlateNeu" title="prende um neutralizador no antinó">➕ Neutralizador</button>
+    <span class="scene-tag" id="capPlate"></span>
+  </div>
+  <div id="plate3d" class="scene-host" style="height:430px;"></div>
+  <p class="scene-cap">Cada <b>modo</b> é uma forma de vibrar com sua frequência. O neutralizador (bloco vermelho) é <b>sintonizado para um modo</b> e vibra em <b>contrafase</b>, drenando a energia daquele pico. É por isso que, na estrutura real (MGL), controlamos <b>modo a modo</b>.</p>
+</section>
+
+<section class="compact">
+  <span class="tag">Parte 2 · Sinais</span>
+  <h2 style="margin-top:2px">Classificação dos sinais</h2>
+  <p>Antes de controlar, descrevemos a excitação. Parte-se da classificação dos sinais:</p>
+  <div class="flow tiny">
+    <div class="node"><b>Excitação / Resposta</b></div><div class="arrow">→</div>
+    <div class="node"><b>Determinística</b><br>previsível no tempo</div><div class="arrow">ou</div>
+    <div class="node"><b>Aleatória</b><br>só por estatística</div>
+  </div>
+  <div class="cols tiny">
+    <div class="card fragment"><h3>Determinística</h3><p>Ex.: rotor com excentricidade $e$ → força centrífuga <b>harmônica</b></p>
+      <div class="formula tiny" style="margin:3px 0">$$f_x(t)=m_r\,\Omega^2 e\cos(\Omega t+\phi)$$</div>
+      <p>Subdivide em periódica (harmônica / não) e não periódica (transitória / quase periódica).</p></div>
+    <div class="card fragment"><h3>Aleatória</h3><p>Atrito nos mancais torna a fase $\phi$ imprevisível: o sinal vira aleatório, descrito por média, variância e densidade espectral.</p><p>Subdivide em estacionária/não e ergódica/não. Mesmo aleatório, <b>tem componentes espectrais</b>.</p></div>
+  </div>
+  <div class="box tip fragment"><b>O harmônico é o tijolo:</b> por Fourier, todo sinal é soma de harmônicos. Resolvido o harmônico, a FRF resolve o resto. A <b>transformada de Fourier</b> leva do tempo à frequência ($F(\Omega)=\int f(t)e^{-i\Omega t}dt$); no computador é a <b>DFT/FFT</b>: cuidado com <i>aliasing</i> acima da dobra $f_d=1/2T$.</div>
+</section>
+
+<section class="compact">
+  <h2>O sinal harmônico e o modelo complexo</h2>
+  <p>Três formas equivalentes de escrever um harmônico (notação do professor):</p>
+  <div class="formula tiny">$$f(t)=A(\Omega)\cos\Omega t+B(\Omega)\sin\Omega t=P(\Omega)\cos\!\big(\Omega t-\varphi(\Omega)\big)$$</div>
+  <p class="tiny">O <b>modelo de exponenciais complexas</b> (via Euler) compacta tudo em um número complexo:</p>
+  <div class="formula tiny fragment">$$f(t)=F(\Omega)e^{i\Omega t}+F^{*}(\Omega)e^{-i\Omega t},\qquad F(\Omega)=\frac{A(\Omega)-iB(\Omega)}{2}$$</div>
+  <div class="box ana fragment"><b>Analogia do relógio:</b> $F(\Omega)=|F|e^{i\varphi}$ é um ponteiro girando: um só número guarda amplitude, fase e frequência.</div>
+  <table class="equation-key tiny fragment" style="margin-top:4px">
+    <tr><th style="text-align:left">Conceito físico</th><th style="text-align:left">Ponteiro girante (fasor)</th><th style="text-align:left">No número complexo</th></tr>
+    <tr><td>Amplitude da força</td><td>comprimento do ponteiro</td><td>$|F|$</td></tr>
+    <tr><td>Fase inicial</td><td>ângulo de partida</td><td>$\varphi$ em $e^{i\varphi}$</td></tr>
+    <tr><td>Frequência</td><td>velocidade de giro</td><td>$\Omega$ em $e^{i\Omega t}$</td></tr>
+    <tr><td><b>Derivar no tempo</b></td><td>girar $90^{\circ}$ e esticar por $\Omega$</td><td><b>multiplicar por $i\Omega$</b></td></tr>
+  </table>
+  <div class="speaker">Falar: essa representação é o motor de toda a análise no domínio da frequência, derivar vira multiplicar por $i\Omega$.</div>
+</section>
+
+<section class="compact" id="slide-1dof">
+  <style>#slide-1dof table{font-size:.58em;margin-top:4px}#slide-1dof .formula{margin:4px 0}#slide-1dof .katex-display{margin:4px 0}#slide-1dof .g6 td:first-child{font-weight:bold;color:var(--azul);white-space:nowrap}#slide-1dof h2{margin-bottom:3px}#slide-1dof p{margin:3px 0}</style>
+  <span class="tag">Parte 3 · 1 GL e a FRF</span>
+  <h2 style="margin-top:2px">O sistema de 1 GDL e a FRF</h2>
+  <p>A equação central de toda a disciplina:</p>
+  <div class="formula tiny">$$m\,\ddot{x}(t)+c\,\dot{x}(t)+k\,x(t)=f(t)$$</div>
+  <p class="tiny">Com $f=F(\Omega)e^{i\Omega t}$ e $x=X(\Omega)e^{i\Omega t}$: derivar vira multiplicar ($\dot x\!\to\! i\Omega X$, $\ddot x\!\to\! -\Omega^2 X$). A equação diferencial vira <b>algébrica</b>:</p>
+  <div class="formula tiny fragment">$$(-\Omega^2 m+i\Omega c+k)\,X(\Omega)=F(\Omega)\ \Rightarrow\ \boxed{H(\Omega)=\frac{X(\Omega)}{F(\Omega)}=\frac{1}{-\Omega^2 m+i\Omega c+k}}$$</div>
+  <table class="equation-key tiny fragment">
+    <tr><td>$H(\Omega)$</td><td>Receptância (FRF): deslocamento por força, para cada frequência</td></tr>
+    <tr><td>$\Omega_n=\sqrt{k/m}$</td><td>frequência natural · $\xi=\dfrac{c}{2\sqrt{km}}$ razão de amortecimento</td></tr>
+    <tr><td>$\Omega_d=\Omega_n\sqrt{1-\xi^2}$</td><td>frequência natural amortecida</td></tr>
+  </table>
+  <table class="g6 fragment"><tr><th>Símbolo</th><th>Nome</th><th>Unidade</th><th>O que é</th></tr>
+    <tr><td>$H=X/F$</td><td>Receptância</td><td>m/N</td><td>deslocamento por força</td></tr>
+    <tr><td>$Y=i\Omega H$</td><td>Mobilidade</td><td>(m/s)/N</td><td>velocidade por força</td></tr>
+    <tr><td>$A=-\Omega^2 H$</td><td>Inertância</td><td>(m/s²)/N</td><td>aceleração por força</td></tr>
+    <tr><td>$1/H$</td><td>Rigidez dinâmica</td><td>N/m</td><td>força por deslocamento</td></tr>
+    <tr><td>$F/V$</td><td>Impedância</td><td>N·s/m</td><td>força por velocidade</td></tr>
+    <tr><td>$F/A$</td><td>Massa dinâmica</td><td>kg</td><td>força por aceleração</td></tr></table>
+</section>
+
+<section class="compact">
+  <h2>Laboratório 1, Ressonância e as três FRFs</h2>
+  <div class="box ana"><b>Analogia do balanço:</b> empurre no ritmo natural ($\Omega=\Omega_n$) e a amplitude dispara. É a ressonância, o inimigo que vamos domar.</div>
+  <div class="lab">
+    <div>
+      <div class="stage"><canvas id="cvRes" class="anim" width="520" height="280"></canvas></div>
+      <div class="controls">
+        <label>Frequência &nbsp;$\Omega/\Omega_n$ = <span class="val" id="rResV">1.00</span>
+          <input id="rRes" type="range" min="0.2" max="2.5" step="0.01" value="1"></label>
+        <label>Amortecimento $\xi$ = <span class="val" id="zResV">0.05</span>
+          <input id="zRes" type="range" min="0.02" max="0.5" step="0.01" value="0.05"></label>
+      </div>
+    </div>
+    <div>
+      <div id="chRes" class="chart-host" style="height:250px"></div>
+      <div class="readout" id="roRes"></div>
     </div>
   </div>
+  <div class="tiny" style="margin-top:4px"><b>Três FRFs</b> e seus <b>inversos</b> (deduzidos no quadro, Aula 2): Receptância $X/F$ ↔ <b>Rigidez dinâmica</b> $F/X$; Mobilidade $V/F=i\Omega H$ ↔ <b>Impedância</b> $F/V$; Inertância $A/F=-\Omega^2 H$ ↔ <b>Massa dinâmica</b> $F/A$. Pico da receptância em $\Omega_n\sqrt{1-2\xi^2}$; da mobilidade em $\Omega_n$.</div>
+  <div class="speaker">Falar: deslize até $\Omega/\Omega_n=1$ com $\xi$ baixo, amplitude enorme. Aumente $\xi$: o pico encolhe e alarga.</div>
 </section>
 
-<!-- 3 — PARÂMETROS MODAIS -->
-<section>
-  <h2>Interpretando os parâmetros modais</h2>
-  <div class="sw">
-    <div class="shot"><img src="figuras/aula7/modal.png" alt="Aba Structure data do LAVIBS-ND">
-      <p class="cap">Aba <b>Structure data</b>: modos reais, 3019 GDL, 26 modos, massa primária 50 kg.</p></div>
-    <div>
-      <ul class="clean">
-        <li><b>3019 graus de liberdade:</b> o tamanho do modelo de elementos finitos (vem do ANSYS, arquivo <span class="tiny">.eig/.rst</span>).</li>
-        <li><b>26 modos identificados:</b> só esses modos são retidos (<b>truncamento modal</b>). O projeto acontece no <b>espaço modal</b>, não nos 3019 GDL.</li>
-        <li><b>Massa primária 50 kg:</b> referência para a razão de massas do neutralizador.</li>
-        <li><b>Função objetivo:</b> "Dirac's delta at a point" (ponto 75), minimizar a resposta num ponto de interesse.</li>
-      </ul>
-      <div class="box ana"><b>Por que modal?</b> Representar o neutralizador no modal (via parâmetros equivalentes) deixa o problema pequeno: 26 modos em vez de 3019 GDL. É o que torna a otimização viável.</div>
+<section class="compact">
+  <h2>Exemplo resolvido à mão, a placa sozinha ressoa</h2>
+  <p class="tiny">Vamos <b>ler</b> um sistema de 1 GDL com números reais: a placa de aço "LUCAS" que receberá o absorvedor na Parte 2. É o nosso <b>fio condutor</b>.</p>
+  <div class="cols">
+    <ol class="steps tiny">
+      <li class="fragment"><b>Dados:</b> $m=0{,}191\ \mathrm{kg}$, $k=1{,}74\times10^{5}\ \mathrm{N/m}$, aço pouco amortecido $\Rightarrow\ \xi\approx0{,}02$.</li>
+      <li class="fragment"><b>Frequência natural:</b> $\Omega_n=\sqrt{k/m}=\sqrt{1{,}74\times10^{5}/0{,}191}\approx 954\ \mathrm{rad/s}$ &nbsp;$\Rightarrow\ f_n=\Omega_n/2\pi\approx 152\ \mathrm{Hz}$.</li>
+      <li class="fragment"><b>Amortecimento físico:</b> $c=2\xi\sqrt{km}=2(0{,}02)\sqrt{1{,}74\times10^{5}\cdot 0{,}191}\approx 7{,}3\ \mathrm{N\cdot s/m}$; &nbsp;$\Omega_d=\Omega_n\sqrt{1-\xi^2}\approx\Omega_n$ (desprezível).</li>
+      <li class="fragment"><b>Resposta estática</b> $(\Omega\to 0)$: $X_{est}=1/k\approx 5{,}7\ \mathrm{\mu m/N}$.</li>
+      <li class="fragment"><b>Na ressonância</b> $(\Omega=\Omega_n)$: $|H|=Q\,X_{est}$ com fator de qualidade $Q=\dfrac{1}{2\xi}=25$ $\Rightarrow\ \boxed{|H(\Omega_n)|\approx 1{,}4\times10^{-4}\ \mathrm{m/N}}$.</li>
+    </ol>
+    <div class="card fragment"><h3>Leitura qualitativa</h3>
+      <p class="tiny">Uma força de <b>1 N</b> desloca a placa <b>5,7 µm</b> estaticamente, mas <b>144 µm</b> na ressonância, uma amplificação de <b>25×</b>.</p>
+      <div class="box tip tiny" style="margin:6px 0"><b>É esse fator $Q=1/(2\xi)$</b> que o absorvedor vai atacar: na Parte 2 penduramos uma segunda massa <b>nesta mesma placa</b> para derrubar o pico.</div>
     </div>
   </div>
+  <div class="speaker">Falar: fixe esse número, 25×. Todo o resto da disciplina é reduzir esse pico sem engessar a estrutura.</div>
 </section>
 
-<!-- 4 — CONFIGURAÇÃO / OTIMIZAÇÃO -->
-<section>
-  <h2>Configuração do software: a otimização</h2>
-  <div class="sw">
-    <div class="shot"><img src="figuras/aula7/calc.png" alt="Aba Calculation parameters do LAVIBS-ND">
-      <p class="cap">Aba <b>Calculation parameters</b>: algoritmos genéticos e os modos a controlar.</p></div>
+<section class="compact">
+  <span class="tag">Parte 4 · Absorvedor 2 GL</span>
+  <h2 style="margin-top:2px">O absorvedor não amortecido (M–K)</h2>
+  <p>Acoplamos à massa principal ($m_1,k_1$) um segundo sistema ($m_2,k_2$) <b>sintonizado</b>: $\Omega_2=\sqrt{k_2/m_2}=\Omega_n$.</p>
+  <div class="cols">
+    <div class="imgcard"><img src="figuras/fig_esquema_2gdl.png" alt="Esquema 2 GDL" style="max-height:170px;object-fit:contain"><div class="imgcap">Sistema primário + absorvedor = 2 GDL.</div></div>
     <div>
-      <ul class="clean">
-        <li><b>Técnica:</b> <b>algoritmos genéticos</b> (otimização não-linear): 40 indivíduos, 20 gerações, 50% crossover, 2% mutação.</li>
-        <li><b>Banda de interesse:</b> 20–40 Hz (onde se quer reduzir a vibração).</li>
-        <li><b>Modos controlados:</b> do <b>6º ao 14º</b> modo (os que caem na banda), cada um com razão de massa 0,1.</li>
-        <li><b>Saída:</b> a frequência de sintonia e os parâmetros do NDV que <b>minimizam o maior pico</b> na banda (critério minimax).</li>
-      </ul>
-      <div class="box ok"><b>Em uma frase:</b> o GA testa muitas sintonias possíveis e guarda a que mais achata os picos da estrutura na faixa escolhida.</div>
+      <div class="formula tiny">$$X_1(\Omega)=\frac{(-\Omega^2 m_2+k_2)\,F(\Omega)}{[-\Omega^2 m_1+(k_1+k_2)](-\Omega^2 m_2+k_2)-k_2^2}$$</div>
+      <div class="box ok tiny fragment"><b>Milagre:</b> em $\Omega=\Omega_2$ o numerador zera → <b>$X_1=0$</b>. A massa principal fica <b>parada</b>; o absorvedor vibra e segura a força. O pico vira um <b>vale</b> (anti-ressonância).</div>
+      <div class="box warn tiny fragment"><b>Preço:</b> surgem <b>dois novos picos</b> ao redor. Só serve para frequência fixa e conhecida ($\mu\in[0{,}1;0{,}25]$).</div>
     </div>
   </div>
+  <div class="speaker">Falar: é a ideia do "ladrão de energia". Sem amortecimento, cria uma anti-ressonância perfeita, mas é frágil fora da sintonia.</div>
 </section>
 
-<!-- 5 — O MATERIAL (A BORRACHA) -->
-<section>
-  <h2>O material viscoelástico: a borracha</h2>
-  <div class="two-img">
-    <div class="shot"><img src="figuras/aula7/material_butyl.png" alt="Material Borracha Butílica Pura no LAVIBS-ND">
-      <p class="cap"><b>Borracha Butílica Pura</b> ($G_0{=}0{,}18$ MPa, $G_\infty{=}241$ MPa, $\alpha{=}0{,}42$)</p></div>
-    <div class="shot"><img src="figuras/aula7/nomogram.png" alt="Nomograma do material viscoelástico">
-      <p class="cap"><b>Nomograma</b>: módulo $G$ (vermelho) e fator de perda $\eta$ (azul) vs frequência reduzida.</p></div>
+<section class="compact">
+  <h2>O absorvedor amortecido (M–C–K)</h2>
+  <div class="cols">
+    <div class="card fragment"><h3>Sem amortecimento $\xi_2=0$</h3><ul class="tiny"><li>Anti-ressonância perfeita ($X_1=0$) em $\Omega_2$</li><li>Dois picos infinitos vizinhos</li><li>Só para frequência fixa</li></ul></div>
+    <div class="card fragment"><h3>Com amortecimento $\xi_2&gt;0$</h3><ul class="tiny"><li>Abre mão do zero perfeito</li><li><b>Rebaixa</b> os dois picos e cobre uma <b>banda</b></li><li>Caso real (material viscoelástico)</li></ul></div>
   </div>
-  <div class="sw wide" style="margin-top:6px">
-    <ul class="clean" style="font-size:.72em">
-      <li><b>Modelo:</b> derivada fracionária de 4 parâmetros ($G_0$, $G_\infty$, $\alpha$) + deslocamento com a temperatura (WLF). Testados <b>Neoprene 55 Shore A</b> e <b>Borracha Butílica Pura</b>.</li>
-      <li><b>Módulo complexo</b> $G_c(\Omega,T)=G'(1+i\,\eta)$: a parte real guarda energia (rigidez), a imaginária a <b>dissipa</b> (o fator de perda $\eta$). Temperatura de trabalho: 303 K (30 °C).</li>
-    </ul>
-  </div>
+  <div class="formula tiny fragment">$$X_1(\Omega)=\frac{[-\Omega^2 m_2+k_2+i\Omega c_2]\,F(\Omega)}{(-\Omega^2 m_1+k_1+k_2+i\Omega c_2)(-\Omega^2 m_2+k_2+i\Omega c_2)-(k_2+i\Omega c_2)^2}$$</div>
+  <div class="box fragment"><b>Pergunta de projeto:</b> existe um $c_2$ (e uma sintonia) que deixe os dois picos o <b>mais baixo possível</b>? Resposta: a Teoria dos Pontos Fixos.</div>
 </section>
 
-<!-- 6 — ANÁLISE DOS RESULTADOS -->
-<section>
-  <h2>Análise dos resultados</h2>
-  <div class="sw">
-    <div class="shot"><img src="figuras/aula7/result_butyl.png" alt="Resultado Solve: sistema primário vs otimizado">
-      <p class="legend center"><b class="r">— vermelho:</b> sistema primário (sem NDV) &nbsp;·&nbsp; <b class="b">— azul:</b> sistema composto otimizado (303 K)</p></div>
+<section class="compact" id="slide-lab3">
+  <style>#slide-lab3 h2{margin-bottom:4px}#slide-lab3>p{margin:3px 0}#slide-lab3 .katex-display{margin:3px 0!important}#slide-lab3 .formula{margin:4px 0}#slide-lab3 .box{margin:4px 0!important}#slide-lab3 .speaker{margin-top:5px}</style>
+  <h2>Laboratório 3, Teoria dos Pontos Fixos (Den Hartog)</h2>
+  <p class="tiny">Todas as curvas de resposta, para <b>qualquer</b> $c_2$, passam por <b>dois pontos fixos P e Q</b>. A sintonia ótima os iguala em altura; o amortecimento ótimo faz os picos passarem por eles com <b>tangente horizontal</b>.</p>
+  <div class="lab">
+    <div><div id="chFP" class="chart-host" style="height:300px"></div></div>
     <div>
-      <ul class="clean">
-        <li><b>O que mudou:</b> os <b>picos de ressonância</b> do sistema primário (vermelho) <b>caem</b> na curva azul, ao longo da banda controlada.</li>
-        <li><b>Um dispositivo, vários modos:</b> um único NDV viscoelástico, projetado no modal, atenua os modos 6–14 ao mesmo tempo.</li>
-        <li><b>Material importa:</b> Neoprene e Butílica têm fatores de perda diferentes, logo <b>amortecimentos efetivos</b> e atenuações diferentes.</li>
-        <li><b>Temperatura importa:</b> a borracha muda com $T$; por isso o resultado é anotado a 303 K.</li>
-      </ul>
+      <div class="controls">
+        <label>Razão de massas $\mu$ = <span class="val" id="muFPv">0.10</span>
+          <input id="muFP" type="range" min="0.02" max="0.3" step="0.01" value="0.10"></label>
+      </div>
+      <div class="formula tiny">$$\alpha_{opt}=\frac{1}{1+\mu}$$ $$\xi_{2\,opt}\big|_{\Omega_n}=\sqrt{\frac{3\mu}{8(1+\mu)^3}}$$</div>
+      <div class="box tip tiny" style="margin:4px 0"><b>Normalização (notação do prof.):</b> nos scripts (<code>exercise5/6</code>) o amortecimento é referido ao <b>absorvedor</b> $\Omega_a$, não ao primário $\Omega_n$, daí o fator $(1+\mu)$:&nbsp; $\xi_{2}\big|_{\Omega_a}=(1+\mu)\,\xi_{2}\big|_{\Omega_n}$. Só mudança de referência, o $c_2$ físico é o mesmo.</div>
+      <div class="readout" id="roFP"></div>
+      <div class="legend"><span><i class="dot" style="background:#c7d3e0"></i>$c_2$ variados</span><span><i class="dot" style="background:#004a8e"></i>ótimo</span><span><i class="dot" style="background:#1e8449"></i>$c_2{=}0$</span><span><i class="dot" style="background:#c0392b"></i>$c_2{=}\infty$</span></div>
     </div>
   </div>
+  <div class="speaker">Falar: as curvas finas (vários $c_2$) cruzam todas em P e Q. A azul grossa é o ótimo. $c_2{=}0$ dá dois picos; $c_2{=}\infty$ trava as massas e dá um pico deslocado. Aumente $\mu$ e o pico ótimo cai.</div>
 </section>
 
-<!-- 7 — SÍNTESE -->
-<section>
-  <h2>Síntese: o que o neutralizador entrega</h2>
-  <div class="box" style="font-size:.76em"><b>O neutralizador dinâmico viscoelástico é o coração do controle passivo:</b> ele injeta <b>impedância mecânica</b> numa banda de frequências, troca <b>picos altos e perigosos</b> por uma resposta achatada, <b>sem energia externa e sem sensor</b>. A borracha é quem dissipa.</div>
-  <div class="flow" style="margin:9px 0">
-    <div class="node">Estrutura real<br><span class="muted">modelo + 26 modos</span></div><span class="arrow">→</span>
-    <div class="node">Escolher a borracha<br><span class="muted">neoprene / butílica</span></div><span class="arrow">→</span>
-    <div class="node">Posicionar o NDV<br><span class="muted">num nó</span></div><span class="arrow">→</span>
-    <div class="node">Otimizar (GA)<br><span class="muted">sintonia na banda</span></div><span class="arrow">→</span>
-    <div class="node">FRF controlada<br><span class="muted">picos achatados</span></div>
+<section class="compact">
+  <h2>A razão de massas $\mu$, o grande compromisso</h2>
+  <div class="cols">
+    <div class="card fragment"><h3>$\mu$ maior</h3><ul class="tiny"><li>Picos ótimos mais baixos</li><li>Banda mais larga, menos sensível à dessintonia</li><li><b>Mas:</b> mais massa pendurada</li></ul></div>
+    <div class="card fragment"><h3>$\mu$ menor</h3><ul class="tiny"><li>Leve e compacto</li><li><b>Mas:</b> controle fraco, banda estreita, sensível ao ajuste</li></ul></div>
   </div>
-  <table>
-    <tr><th>Item</th><th>Neste estudo (linha de transmissão)</th></tr>
-    <tr><td>Dispositivo</td><td>1 absorvedor viscoelástico (NDV), tipo Simple, na posição 75</td></tr>
-    <tr><td>Estrutura</td><td>3019 GDL, 26 modos, massa primária 50 kg</td></tr>
-    <tr><td>Otimização</td><td>Algoritmos genéticos (40 ind., 20 ger.), modos 6–14, banda 20–40 Hz</td></tr>
-    <tr><td>Material</td><td>Neoprene 55 Shore A / Borracha Butílica Pura (derivada fracionária, 303 K)</td></tr>
-    <tr><td>Resultado</td><td>Picos de ressonância atenuados na banda (azul vs vermelho)</td></tr>
+  <div class="formula tiny fragment">$$\left|\frac{X_1}{X_{est}}\right|_{pico,\,opt}=\sqrt{1+\frac{2}{\mu}}\qquad\text{(típico: }\mu\in[1\%,\,25\%])$$</div>
+  <div class="box ana fragment"><b>Analogia:</b> um absorvedor pesado demais é um passageiro que atrapalha; leve demais, não segura nada. Busca-se o <b>passageiro ideal</b>.</div>
+</section>
+
+<section class="compact" id="slide-proj">
+  <h2 style="margin-bottom:3px;">O projeto, fase a fase, dos dois picos ao ótimo</h2>
+  <p class="tiny" style="margin:2px 0 3px">O algoritmo dos Pontos Fixos, <b>animado</b>: do pico perigoso ao menor pico possível em quatro movimentos. Avance as fases e veja a <b>tabela</b> preencher.</p>
+  <div class="phase-row" id="projChips">
+    <span class="phase-step" data-ph="0" data-on="1">1 · Avaliar o pico</span>
+    <span class="phase-step" data-ph="1">2 · Pontos P e Q</span>
+    <span class="phase-step" data-ph="2">3 · Sintonizar α</span>
+    <span class="phase-step" data-ph="3">4 · Ajustar ξ₂</span>
+  </div>
+  <div class="scene3d-bar">
+    <button class="sbtn go" id="btnProjPlay">▶ Rodar projeto</button>
+    <button class="sbtn" id="btnProjPrev">⏮ Anterior</button>
+    <button class="sbtn" id="btnProjNext">Próxima ⏭</button>
+    <button class="sbtn" id="btnProjRei">↻ Reiniciar</button>
+    <span class="scene-tag" id="capProj"></span>
+  </div>
+  <div class="lab">
+    <div><div id="chProj" class="chart-host" style="height:300px"></div></div>
+    <div>
+      <table class="live-tab" id="projTab" style="margin-bottom:6px">
+        <tr><th>Fase</th><th>α</th><th>ξ₂|<sub>Ωa</sub></th><th>f<sub>custo</sub>=máx|X₁/X_est|</th></tr>
+        <tr data-ph="0"><td>Só o sistema</td><td>–</td><td>–</td><td>≈ 50× <span class="muted">(1 pico)</span></td></tr>
+        <tr data-ph="1"><td>+ absorvedor, c₂=0</td><td>1,00</td><td>0</td><td>∞ <span class="muted">(2 picos)</span></td></tr>
+        <tr data-ph="2"><td>Sintonia: P=Q</td><td>0,909</td><td>0</td><td>P e Q igualados</td></tr>
+        <tr data-ph="3"><td>Amortec. ótimo</td><td>0,909</td><td>0,185</td><td><b>√(1+2/μ) ≈ 4,58×</b> ✓</td></tr>
+      </table>
+      <div class="box tip tiny" style="margin:0" id="projNote"><b>Fase 1:</b> o sistema sozinho tem um pico altíssimo, o alvo a derrubar.</div>
+    </div>
+  </div>
+  <p class="scene-cap">Fases <b>3</b> (sintonia) e <b>4</b> (amortecimento) são exatamente $\alpha_{opt}=\tfrac{1}{1+\mu}$ e $\xi_{2\,opt}$. As <b>curvas finas</b> são $c_2$ variados; todas cruzam em <b>P</b> e <b>Q</b>. O ótimo faz os picos passarem por P,Q com <b>tangente horizontal</b>.</p>
+</section>
+
+<section class="compact" id="slide-conta2gl">
+  <style>
+    #slide-conta2gl h2{margin:0 0 1px}
+    #slide-conta2gl>p{margin:0 0 2px}
+    #slide-conta2gl .fragment{margin:1px 0!important}
+    #slide-conta2gl .formula{margin:1px 0!important;padding:1px 10px!important}
+    #slide-conta2gl .katex-display{margin:2px 0!important}
+    #slide-conta2gl .accent{line-height:1.12}
+  </style>
+  <h2 style="margin-bottom:2px;">A conta como no quadro, do modelo ao ótimo</h2>
+  <p class="tiny" style="margin:1px 0 3px">Avance (→) e a dedução <b>cresce passo a passo</b>, como no quadro. Adimensionais: $g=\Omega/\Omega_n$, $\alpha=\Omega_a/\Omega_n$, $\mu=m_2/m_1$, $\zeta=\xi_2$.</p>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">1 · Equilíbrio das duas massas (harmônico):</span>
+    <div class="formula tiny" style="margin:1px 0;padding:3px 10px">$$m_1\ddot x_1+k_1x_1+k_2(x_1-x_2)=F\cos\Omega t,\qquad m_2\ddot x_2+k_2(x_2-x_1)=0$$</div></div>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">2 · Resposta $X_1$ (sem amortecimento, para enxergar a ideia):</span>
+    <div class="formula tiny" style="margin:1px 0;padding:3px 10px">$$\frac{X_1}{X_{est}}=\frac{\alpha^2-g^2}{(1-g^2)(\alpha^2-g^2)-\mu\,\alpha^2 g^2}$$</div></div>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">3 · Com amortecimento há <b>dois pontos $P,Q$</b> por onde <b>todas</b> as curvas passam (o termo em $\zeta$ se cancela):</span>
+    <div class="formula tiny" style="margin:1px 0;padding:3px 10px">$$\left|\tfrac{X_1}{X_{est}}\right|_{P,Q}\ \text{independe de}\ \zeta\ \Rightarrow\ \text{dois } g_{P},\,g_{Q}$$</div></div>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">4 · Sintonia ótima, igualar as alturas de P e Q:  &nbsp; $\boxed{\;\alpha_{opt}=\dfrac{1}{1+\mu}\;}$</span></div>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">5 · Amortecimento ótimo, tangente horizontal em P,Q:</span>
+    <div class="formula tiny" style="margin:1px 0;padding:3px 10px">$$\boxed{\;\xi_{2\,opt}\big|_{\Omega_n}=\sqrt{\dfrac{3\mu}{8(1+\mu)^3}}\;}\qquad\Rightarrow\qquad \left|\tfrac{X_1}{X_{est}}\right|_{max}=\sqrt{1+\tfrac{2}{\mu}}$$</div>
+    <span class="tiny muted">Igualar (sintonia) e nivelar (amortecimento), a sequência do quadro; os dois $\boxed{\ }$ são o que os scripts <code>exercise5/6</code> implementam.</span></div>
+  <div class="fragment box tip tiny" style="margin:4px 0 0;padding:5px 10px"><b>Nos dados "LUCAS"</b> ($m_1{=}0{,}191$ kg, $k_1{=}1{,}74\times10^5$): $\mu{=}0{,}10\Rightarrow m_2{=}19$ g; $\alpha_{opt}{=}0{,}909\Rightarrow\Omega_a{\approx}868$ rad/s; $k_2{=}m_2\Omega_a^2{\approx}1{,}44\times10^4$ N/m; $\xi_2|_{\Omega_a}{\approx}0{,}185\Rightarrow$ pico $\sqrt{1+2/\mu}\approx4{,}58\times$.</div>
+</section>
+
+<section class="compact" id="slide-visco">
+  <style>
+    #slide-visco .cols3{gap:9px;margin-top:7px}
+    #slide-visco .card{padding:6px 10px}#slide-visco .card h3{margin:0 0 2px}
+    #slide-visco .card p{font-size:.72em;line-height:1.25;margin:2px 0}
+  </style>
+  <span class="tag">Parte 5 · Viscoelástico</span>
+  <h2 style="margin-top:2px">Viscoelasticidade e as três zonas</h2>
+  <div class="cols">
+    <div class="box ana" style="margin-top:0"><b>Massa de modelar:</b> puxe devagar e ela escorre (viscoso, dissipa como mel); bata rápido e ela quica (elástico, devolve como mola). O material "sente" a <b>velocidade</b> e a <b>temperatura</b> do carregamento.</div>
+    <div class="card" style="margin-top:0"><h3>Módulo complexo de cisalhamento</h3>
+      <div class="formula tiny" style="margin:3px 0">$$G_c(\Omega)=G(\Omega)\,[\,1+i\,\eta(\Omega)\,]$$</div>
+      <p style="margin:2px 0">$G$ = rigidez dinâmica (parte real); $\eta=G_I/G_R$ = <b>fator de perda</b> (dissipação por ciclo). Ambos variam com $\Omega$ e $T$.</p></div>
+  </div>
+  <div class="cols3">
+    <div class="card ok fragment"><h3>Zona I · Borrachosa</h3><p>Baixa freq. $G$ baixo e constante, $\eta$ pequeno. <b>Uso: isoladores.</b></p></div>
+    <div class="card tip fragment"><h3>Zona II · Transição</h3><p>$G$ sobe, $\eta$ é <b>máximo</b>. <b>Uso: absorvedores</b> (ex.: butílica). É onde se projeta.</p></div>
+    <div class="card warn fragment"><h3>Zona III · Vítrea</h3><p>Alta freq. $G$ muito alto, $\eta$ cai. Pouco usada.</p></div>
+  </div>
+  <div class="box tiny fragment" style="margin-top:7px"><b>No neutralizador:</b> o viscoelástico é a "mola com freio embutido": dá $k_2$ e $c_2$ num só elemento. Modelos: Maxwell/Kelvin–Voigt → Zener → <b>derivada fracionária</b> (a seguir), que capta as 3 zonas com 4 parâmetros.</div>
+</section>
+
+<section class="compact">
+  <h2>Modelo de derivada fracionária (4 parâmetros)</h2>
+  <p>O modelo de trabalho do professor para o módulo complexo de cisalhamento:</p>
+  <div class="formula tiny">$$\boxed{\,G_c(\Omega)=\frac{G_0+G_\infty\,b\,(i\Omega)^{\beta}}{1+b\,(i\Omega)^{\beta}}\,}$$</div>
+  <table class="equation-key tiny fragment">
+    <tr><td>$G_0,\ G_\infty$</td><td>módulos nos limites de baixa e alta frequência (zonas I e III)</td></tr>
+    <tr><td>$b,\ \beta$</td><td>relaxação e <b>ordem fracionária</b> $\beta\in(0,1)$ (forma da transição)</td></tr>
+  </table>
+  <p class="tiny fragment">A temperatura entra pelo <b>fator de deslocamento</b> $\alpha_T$ (desliza as curvas na frequência):</p>
+  <div class="formula tiny fragment">$$\log\alpha_T=\frac{-\theta_1\,(T-T_0)}{\theta_2+(T-T_0)}\qquad\Rightarrow\qquad G_c(\Omega,T)=\frac{G_0+G_\infty\,b\,(i\,\alpha_T\Omega)^{\beta}}{1+b\,(i\,\alpha_T\Omega)^{\beta}}$$</div>
+  <div class="box tip tiny fragment"><b>Superposição frequência–temperatura:</b> aumentar a frequência equivale a <b>resfriar</b> o material. Por isso um só modelo e um só nomograma cobrem tudo.</div>
+</section>
+
+<section class="compact">
+  <h2>Exemplo resolvido, do material ao $k_2$ e $c_2$</h2>
+  <p class="tiny">Fechando o <b>fio condutor</b>: a Parte 2 pediu $k_2\approx1{,}44\times10^{4}\ \mathrm{N/m}$ e um amortecimento que, no material, vira <b>fator de perda</b>. Veja um disco de borracha entregar isso.</p>
+  <div class="cols">
+    <ol class="steps tiny">
+      <li class="fragment"><b>Meta (da Parte 2):</b> $k_2\approx1{,}44\times10^{4}\ \mathrm{N/m}$; como o amortecimento vem do material, $\eta=2\,\xi_{2}\big|_{\Omega_a}\approx 2(0{,}185)\approx 0{,}37$ em $\Omega_a\approx 868\ \mathrm{rad/s}$ ($\approx138\ \mathrm{Hz}$).</li>
+      <li class="fragment"><b>Escolher o ponto:</b> material da zona II (transição) com $G(\Omega_a,T)\approx 1{,}0\ \mathrm{MPa}$ e $\eta\approx 0{,}37$ a $T=20^{\circ}\mathrm{C}$ (o Lab 4 mostra como ler essa curva).</li>
+      <li class="fragment"><b>Geometria (cisalhamento):</b> $k_2=\dfrac{G\,A}{h}\ \Rightarrow\ \dfrac{A}{h}=\dfrac{k_2}{G}=\dfrac{1{,}44\times10^{4}}{1{,}0\times10^{6}}=0{,}0144\ \mathrm{m}$.</li>
+      <li class="fragment"><b>Dimensionar:</b> com espessura $h=8\ \mathrm{mm}$ $\Rightarrow\ A\approx1{,}15\times10^{-4}\ \mathrm{m^2}$, um disco de $\approx 12\ \mathrm{mm}$ de diâmetro.</li>
+      <li class="fragment"><b>Amortecimento equivalente:</b> $c_2=\dfrac{k_2\,\eta}{\Omega_a}=\dfrac{(1{,}44\times10^{4})(0{,}37)}{868}=\boxed{6{,}1\ \mathrm{N\cdot s/m}}$, <b>exatamente</b> o valor pedido na Parte 2. </li>
+    </ol>
+    <div class="card fragment"><h3>O que isto revela</h3>
+      <p class="tiny">Um disco de borracha de $\sim$12 mm fornece <b>mola e freio num só elemento</b>, sem dashpot separado.</p>
+      <p class="tiny" style="margin:2px 0"><b>Lendo o material real</b> (nomograma $G_c(\Omega,T)$ de Neoprene, Butílica, EAR C1002): a <b>butílica</b> entrega $\eta\!\approx\!0{,}7$ quase constante; as demais dependem mais de $T$. Opera-se na <b>zona II</b> da banda de trabalho.</p>
+      <div class="box tip tiny" style="margin:6px 0"><b>A chave é $\eta=2\xi_2$:</b> o projeto ótimo diz qual $\xi_2$ (logo qual $\eta$) a estrutura precisa, e o material é <b>escolhido pela zona II</b> que entrega esse $\eta$ na frequência e temperatura de trabalho.</div>
+    </div>
+  </div>
+  <div class="speaker">Falar: aqui o abstrato ($\xi_2$ ótimo) vira concreto (um botão de borracha de 12 mm). É a ponte entre a Teoria dos Pontos Fixos e a peça real.</div>
+</section>
+
+<section class="compact">
+  <span class="tag">Parte 6 · PEGs</span>
+  <h2 style="margin-top:2px">A semente: impedância mecânica na base</h2>
+  <p class="tiny">Antes dos PEG: o que a estrutura <b>sente</b> no ponto onde o dispositivo ($m$, $k$, $c$) é fixado? Uma <b>rigidez dinâmica complexa</b> na base, já dependente da frequência.</p>
+  <div class="cols">
+    <div>
+      <div class="formula tiny">$$K_b(\Omega)=\frac{F(\Omega)}{X_b(\Omega)}=\frac{(k+i\Omega c)\,(-m\Omega^2)}{-m\Omega^2+i\Omega c+k}$$</div>
+      <table class="equation-key tiny fragment">
+        <tr><td>$K_b(\Omega)$</td><td>rigidez dinâmica (impedância) que o dispositivo impõe à base</td></tr>
+        <tr><td>$X_b(\Omega)$</td><td>deslocamento do ponto de fixação (da estrutura)</td></tr>
+      </table>
+    </div>
+    <div class="box ana fragment"><b>A sacada:</b> esse $K_b(\Omega)$ pode ser lido como <b>uma massa + um amortecedor equivalentes</b>, dependentes da frequência, ligados à própria coordenada da estrutura, <b>sem</b> grau de liberdade extra. É a definição dos PEG: $c_{eq}=\mathrm{Re}[Z_a]$, $m_{eq}=\mathrm{Re}[M_a]$.</div>
+  </div>
+  <div class="speaker">Falar: a impedância na base é a ponte entre "um dispositivo de 1 GL acoplado" e "parâmetros equivalentes somados ao primário". É daqui que nascem os PEG.</div>
+</section>
+
+<section class="compact">
+  <h2 style="margin-bottom:2px;">A ideia dos PEG, o neutralizador "desaparece"</h2>
+  <p class="tiny" style="margin:1px 0 3px">Avance (→) e veja o dispositivo de 1 GL <b>virar dois termos</b> somados à própria coordenada do primário, <b>sem</b> grau de liberdade extra.</p>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">1 · O primário "sente" o neutralizador como massa e amortecedor equivalentes, ambos dependentes de $\Omega$:</span>
+    <div class="formula tiny" style="margin:1px 0;padding:3px 10px">$$c_{eq}(\Omega)=\frac{m_a\Omega_a\,r\,\eta\,\varepsilon_a^{3}}{[\varepsilon_a^2-r]^2+[r\eta]^2},\qquad m_{eq}(\Omega)=\frac{-m_a\,r\,[\varepsilon_a^2-r(1+\eta^2)]}{[\varepsilon_a^2-r]^2+[r\eta]^2}$$</div>
+    <p class="tiny muted" style="margin:0">com $\varepsilon_a=\Omega/\Omega_a$, $r(\Omega)=G(\Omega)/G(\Omega_a)$, $\eta=\mathrm{Im}[G]/\mathrm{Re}[G]$.</p></div>
+  <div class="fragment box ana tiny" style="margin:3px 0"><b>2 · O pulo do gato:</b> perto da sintonia, $m_{eq}(\Omega)$ fica <b>negativa</b>, o neutralizador "empurra contra" o primário e <b>cancela</b> a resposta. É a anti-ressonância, agora embutida numa <b>massa efetiva</b>.</div>
+  <div class="fragment" style="margin:3px 0"><span class="tiny accent">3 · A FRF do primário vira a de um <b>1 GDL modificado</b> (mesma coordenada, massa e amortecimento "corrigidos"):</span>
+    <div class="formula tiny" style="margin:1px 0;padding:3px 10px">$$\boxed{\,H_{11}(\Omega)=\frac{1}{-\Omega^2\,[m_1+m_{eq}(\Omega)]+i\Omega\,[c_1+c_{eq}(\Omega)]+k_1}\,}$$</div></div>
+  <div class="fragment box ok tiny" style="margin:3px 0 0"><b>4 · Em MGL:</b> vários neutralizadores viram somas → $\tilde M=M+M_e(\Omega)$, $\tilde C=C+C_e(\Omega)$. O dispositivo <b>some nas matrizes</b> e o número de equações <b>não cresce</b>, por isso os PEG são a ferramenta para estruturas com muitos modos.</div>
+</section>
+
+<section class="compact">
+  <h2>Laboratório 5, O neutralizador vira $m_{eq}$ e $c_{eq}$</h2>
+  <p class="tiny"><b>Exercício 7</b>: comparar $H_{11}$ de 2 GDL pelo modelo <b>clássico</b> × pelo <b>equivalente</b> ($m_{eq},c_{eq}$). À esquerda, os parâmetros vistos pelo primário; à direita, a prova de que as FRFs <b>coincidem</b>.</p>
+  <div class="lab">
+    <div>
+      <div id="chPEGa" class="chart-host" style="height:160px"></div>
+      <div id="chPEGb" class="chart-host" style="height:160px;margin-top:8px"></div>
+    </div>
+    <div>
+      <div class="controls">
+        <label>$\mu$ = <span class="val" id="muPEGv">0.10</span><input id="muPEG" type="range" min="0.02" max="0.3" step="0.01" value="0.1"></label>
+        <label>Sintonia $\alpha$ = <span class="val" id="aPEGv">0.91</span><input id="aPEG" type="range" min="0.75" max="1.15" step="0.005" value="0.91"></label>
+        <label>$\xi_2$ = <span class="val" id="zPEGv">0.08</span><input id="zPEG" type="range" min="0.01" max="0.3" step="0.005" value="0.08"></label>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:#6c3483"></i>$m_{eq}/m_2$</span><span><i class="dot" style="background:#1e8449"></i>$c_{eq}$</span></div>
+      <div class="readout" id="roPEG"></div>
+      <div class="box tip tiny"><b>Observe:</b> onde $m_{eq}$ fica <b>negativa</b>, o neutralizador "empurra contra" o movimento, é assim que ele cancela a resposta.</div>
+    </div>
+  </div>
+  <div class="speaker">Falar: a curva azul (PEG, 1 GDL) e a tracejada vermelha (2 GDL exato) são idênticas, a prova numérica de que o método reduz o problema sem perder física.</div>
+</section>
+
+<section class="compact" id="slide-mgl">
+  <style>#slide-mgl .formula{margin:5px 0;padding:5px 10px}#slide-mgl table{font-size:.6em}#slide-mgl .box{margin:5px 0}#slide-mgl h2{margin-bottom:4px}</style>
+  <span class="tag">Parte 7 · MGL / modal</span>
+  <h2 style="margin-top:2px">Por que MGL: autovalores e modos próprios</h2>
+  <p class="tiny" style="margin:2px 0">O absorvedor de 2 GL explica a <b>física</b>; placas, rotores e edifícios têm <b>muitos</b> GL e muitos picos. Monta-se o modelo matricial e, na frequência, inverte-se:</p>
+  <div class="cols">
+    <div class="formula tiny" style="margin-top:0">$$M\ddot q+C\dot q+K q=f\ \Rightarrow\ \boxed{\,H(\Omega)=[-\Omega^2 M+i\Omega C+K]^{-1}\,}$$<br>$$[-\Omega^2 M+K]\varphi=0\ \Rightarrow\ \boxed{\,\lambda_i M\varphi_i=K\varphi_i\,},\ \ \Omega_i=\sqrt{\lambda_i}$$</div>
+    <div class="box ana fragment" style="margin-top:0"><b>Analogia da orquestra:</b> cada <b>modo</b> é um instrumento com seu tom (freq. natural $\Omega_j$). Juntos parecem caos, mas a <b>análise modal</b> separa, afina e recombina cada um: os modos são <b>ortogonais</b>.</div>
+  </div>
+  <table class="tiny fragment" style="margin-top:6px">
+    <tr><th>Na orquestra</th><th>No modelo modal</th><th>Na matemática</th></tr>
+    <tr><td>Cada forma de vibrar</td><td>Modo próprio $\hat\varphi_j$</td><td>Autovetor de $\lambda_i M\varphi=K\varphi$</td></tr>
+    <tr><td>Instrumentos não se misturam</td><td>Modos <b>ortogonais</b></td><td>$\hat\Phi^T M\hat\Phi=I,\ \hat\Phi^T K\hat\Phi=\Lambda$</td></tr>
+    <tr><td>Amortecimento proporcional</td><td>Cada modo com seu $\xi_j$</td><td>$C=\alpha M+\beta K\Rightarrow\hat\Phi^T C\hat\Phi=[2\xi_j\Omega_j]$</td></tr>
   </table>
 </section>
 
+<section class="compact">
+  <h2>Superposição modal, a FRF vira soma de 1 GLs</h2>
+  <p class="tiny">A transformação $q(t)=\hat\Phi\,p(t)$ <b>desacopla</b> o sistema: cada coordenada modal $p_j$ obedece a uma equação de <b>1 GL</b> independente.</p>
+  <div class="formula tiny">$$I\,\ddot p+[2\xi_j\Omega_j]\,\dot p+\Lambda\,p=\hat\Phi^{T}f\ \xrightarrow{\text{Fourier}}\ \big[-\Omega^2 I+i\Omega[2\xi_j\Omega_j]+\Lambda\big]P(\Omega)=\hat\Phi^{T}F(\Omega)$$</div>
+  <p class="tiny">Voltando a $q$, a FRF entre o ponto $k$ (resposta) e $s$ (força) é a <b>soma das contribuições de cada modo</b>:</p>
+  <div class="formula tiny fragment">$$\boxed{\,H_{k,s}(\Omega)=\sum_{j=1}^{n}\frac{\hat\varphi_{k,j}\,\hat\varphi_{s,j}}{-\Omega^2+\Omega_j^2+i\,2\xi_j\Omega\,\Omega_j}\,}$$</div>
+  <div class="cols">
+    <div class="box ok tiny fragment"><b>Leitura:</b> cada termo é um pico perto de $\Omega\approx\Omega_j$, com altura dada por $\xi_j$ e pela amplitude do modo no ponto ($\hat\varphi_{k,j}$). A FRF medida é a <b>sobreposição</b> desses picos.</div>
+    <div class="box tip tiny fragment"><b>Truncamento:</b> na banda só uns poucos modos importam ($\tilde n\ll n$). Guardamos $\hat\Phi_{n\times\tilde n}$ e descartamos o resto: é o que torna o problema tratável com milhares de GL.</div>
+  </div>
+  <div class="box ana tiny fragment"><b>Por que isto é a chave:</b> se cada modo é um 1 GL, <b>controlar um modo</b> é o mesmo problema do absorvedor de 2 GL, na coordenada modal certa. É por aí que os <b>PEG</b> (Parte 5) entram.</div>
+</section>
+
+<section class="compact" id="slide-modal-anim">
+  <h2 style="margin-bottom:3px;">A FRF, modo a modo, a soma que o professor desenha</h2>
+  <p class="tiny" style="margin:2px 0 3px">Cada modo é um <b>1 GL</b> com seu pico em $\Omega_j$. Avance e veja a FRF medida $|H_{1,1}(\Omega)|$ <b>nascer da soma</b> das contribuições modais.</p>
+  <div class="phase-row" id="modalChips">
+    <span class="phase-step" data-ph="0" data-on="1">Modo 1</span>
+    <span class="phase-step" data-ph="1">+ Modo 2</span>
+    <span class="phase-step" data-ph="2">+ Modo 3</span>
+    <span class="phase-step" data-ph="3">= FRF medida</span>
+  </div>
+  <div class="scene3d-bar">
+    <button class="sbtn go" id="btnModalPlay">▶ Somar modos</button>
+    <button class="sbtn" id="btnModalPrev">⏮ Anterior</button>
+    <button class="sbtn" id="btnModalNext">Próximo ⏭</button>
+    <button class="sbtn" id="btnModalRei">↻ Reiniciar</button>
+    <span class="scene-tag" id="capModal"></span>
+  </div>
+  <div class="lab">
+    <div><div id="chModal" class="chart-host" style="height:300px"></div></div>
+    <div>
+      <table class="live-tab" id="modalTab" style="margin-bottom:6px">
+        <tr><th>Modo j</th><th>Ω<sub>j</sub></th><th>ξ<sub>j</sub></th><th>φ̂<sub>1,j</sub></th></tr>
+        <tr data-ph="0"><td>1</td><td>1,00</td><td>0,025</td><td>+1,00</td></tr>
+        <tr data-ph="1"><td>2</td><td>2,50</td><td>0,030</td><td>+0,75</td></tr>
+        <tr data-ph="2"><td>3</td><td>4,20</td><td>0,040</td><td>+0,55</td></tr>
+      </table>
+      <div class="box tip tiny" style="margin:0" id="modalNote"><b>Modo 1:</b> um único pico em Ω₁, como um sistema de 1 GL.</div>
+    </div>
+  </div>
+  <p class="scene-cap">A curva <b>azul grossa</b> é a soma corrente $\sum_{j}\hat\varphi_{1,j}^2/(-\Omega^2+\Omega_j^2+i2\xi_j\Omega\Omega_j)$; as <b>finas</b> são cada termo modal. Na <b>banda de interesse</b> só uns poucos modos importam, é o <b>truncamento</b> $\tilde n\ll n$.</p>
+</section>
+
+<section class="compact" id="slide-pegmgl">
+  <style>#slide-pegmgl .formula{margin:4px 0;padding:4px 10px}#slide-pegmgl table{font-size:.58em}#slide-pegmgl .box{margin:5px 0}#slide-pegmgl h2{margin-bottom:4px}</style>
+  <span class="tag">Parte 8 · NDV em MGL</span>
+  <h2 style="margin-top:2px">PEG em MGL: controlar vários modos de uma vez</h2>
+  <p class="tiny" style="margin:2px 0">Vários neutralizadores viram <b>matrizes diagonais</b> somadas ao primário, <b>sem GDL extra</b>. No espaço modal (truncado em $\tilde n$ modos):</p>
+  <div class="formula tiny">$$\tilde M=M+M_e(\Omega),\qquad \tilde C=C+C_e(\Omega)$$ $$\big[-\Omega^2(I+\hat\Phi^T M_e\hat\Phi)+i\Omega([2\xi_j\Omega_j]+\hat\Phi^T C_e\hat\Phi)+\Lambda\big]P=\hat\Phi^T F$$</div>
+  <div class="cols">
+    <div class="box ok tiny fragment" style="margin-top:0"><b>O tamanho do problema</b> é o nº de <b>modos retidos</b>, não o de neutralizadores. Cada ND entra na coordenada do modo que "grita" e o silencia, sem mexer nos outros. Posicioná-lo <b>fora da linha nodal</b> do modo-alvo é essencial.</div>
+    <div class="fragment"><p class="tiny" style="margin:0 0 2px"><b>Um método, muitos dispositivos</b>: todos viram o mesmo par $m_{eq}(\Omega),c_{eq}(\Omega)$:</p>
+      <table class="tiny" style="margin-top:2px">
+        <tr><th>Dispositivo</th><th>Sintonia $\Omega_a$</th></tr>
+        <tr><td>Viscoso / Viscoelástico</td><td>$\sqrt{k/m}$ · $\sqrt{L\,G_r(\Omega_a)/m}$</td></tr>
+        <tr><td>Hidráulico</td><td>$\sqrt{\gamma g S_1(1+S_1/S_2)/m_l}$</td></tr>
+        <tr><td>Eletromecânico</td><td>$\sqrt{1/LC}$</td></tr>
+      </table></div>
+  </div>
+  <div class="box ana tiny fragment">É uma <b>tomada universal</b>: mola, borracha, fluido ou bobina, a estrutura enxerga todos como a mesma massa + amortecimento equivalentes. É o que o <b>LAVIBS-ND</b> resolve.</div>
+</section>
+
+<section class="compact">
+  <span class="tag">Parte 9 · Projeto ótimo</span>
+  <h2 style="margin-top:2px">Otimização não-linear (TONL)</h2>
+  <p>A Teoria dos Pontos Fixos dá o chute inicial; o projeto fino é um <b>problema de otimização</b>: achar os parâmetros do neutralizador que <b>minimizam o maior pico</b> da FRF na banda de controle.</p>
+  <div class="formula tiny">$$\min_{x}\ f_{custo}(x)=\max_{\Omega_1\le\Omega\le\Omega_2}\big|H_{11}(\Omega,x)\big|,\qquad x=\{\Omega_a,\ \xi_a\}$$</div>
+  <p class="tiny">sujeito a limites de projeto $\Omega_a^L\le\Omega_a\le\Omega_a^U$, $\xi_a^L\le\xi_a\le\xi_a^U$. Usam-se métodos híbridos (busca local + algoritmos genéticos), <b>minimax</b>, pois queremos o <b>pior ponto</b> o mais baixo possível.</p>
+  <div class="formula tiny fragment" style="margin-top:4px">$$\text{Vários modos / NDVs: }\ f_{obj}(x)=\Big\|\,\big\{\max_{\Omega_1<\Omega<\Omega_2}|P_i(\Omega,x)|\big\}\,\Big\|_2,\qquad x=\{\Omega_{a1},\Omega_{a2},\dots,\Omega_{ap}\}$$</div>
+  <p class="tiny muted fragment">Minimiza a <b>norma do vetor</b> dos maiores picos de cada modo: assim o LAVIBS-ND projeta um conjunto de neutralizadores de uma vez só.</p>
+  <div class="box ana fragment"><b>Analogia:</b> é como baixar o teto de uma sala empurrando a viga mais alta. Mexe-se na sintonia até o ponto mais alto da curva ficar o mais baixo possível.</div>
+</section>
+
+<section class="compact">
+  <h2>Laboratório 6, Projeto ótimo ao vivo</h2>
+  <div class="box ana"><b>Veja a máquina trabalhar:</b> clique em <b>Otimizar</b> e acompanhe a sintonia $\Omega_a$ sendo ajustada para <b>achatar o pico</b> na banda de controle (faixa sombreada). Neutralizador viscoelástico real via PEG.</div>
+  <div class="lab">
+    <div>
+      <div id="chOpt" class="chart-host" style="height:280px"></div>
+    </div>
+    <div>
+      <div class="controls">
+        <label>Material<select id="matOpt"><option value="Neoprene">Neoprene</option><option value="Butyl">Butílica</option><option value="C1002">C1002</option></select></label>
+        <label>Sintonia $\Omega_a/2\pi$ = <span class="val" id="faOptV">150</span> Hz
+          <input id="faOpt" type="range" min="80" max="260" step="1" value="150"></label>
+      </div>
+      <div class="controls"><button class="go" id="btnOpt">▶ Otimizar (minimax)</button><button id="btnReset">Reiniciar</button></div>
+      <div class="readout" id="roOpt"></div>
+      <div class="box tip tiny">Sistema primário: $m_1=0{,}191$ kg, $k_1=1{,}74\times10^5$ N/m ($\Omega_n\approx152$ Hz), $\mu=0{,}1$. Banda: 100–1500 rad/s.</div>
+    </div>
+  </div>
+  <div class="speaker">Falar: a curva preta é o primário sozinho; a vermelha, com o neutralizador. A otimização varre $\Omega_a$ minimizando o máximo da curva na banda.</div>
+</section>
+
+<section class="compact" id="slide-caso">
+  <style>#slide-caso .formula{margin:4px 0;padding:4px 10px}#slide-caso .box{margin:5px 0}#slide-caso h2{margin-bottom:4px}#slide-caso ul{margin:3px 0}</style>
+  <h2 style="margin-top:2px">Do parâmetro ótimo à peça, e um caso real</h2>
+  <div class="cols">
+    <div>
+      <p class="tiny" style="margin:2px 0">A otimização entrega $\Omega_a,\xi_a$. O <b>fator geométrico $L$</b> liga a sintonia ao material e à forma:</p>
+      <div class="formula tiny">$$\Omega_a^2=\frac{L\,G(\Omega_a)}{m_a}\ \Rightarrow\ L=\frac{\Omega_a^2 m_a}{G(\Omega_a)}=\frac{A_v}{h_v}$$</div>
+      <ul class="tiny"><li>$m_a$: massa inercial (corpo rígido na banda)</li><li>$L=A_v/h_v$: área/espessura do viscoelástico (nomograma)</li></ul>
+      <div class="box tiny fragment"><b>Robustez:</b> a <b>sintonia</b> é o parâmetro mais crítico (±10% custa caro); $T$ e massa toleram mais. A zona II mantém $\eta$ alto numa boa faixa.</div>
+    </div>
+    <div>
+      <div class="box ok fragment" style="margin-top:0"><b>Caso real: grupo hidrelétrico</b> (Espíndola, Bavastri &amp; Lopes, <i>J. Vib. Control</i>, 2008): <b>6 neutralizadores</b> viscoelásticos (665–923 kg) projetados em conjunto para a banda axial.
+        <div class="formula tiny" style="margin:5px 0">$$16\ \text{mm/s}\longrightarrow 2{,}5\ \text{mm/s}\quad(\approx-13\ \text{dB})$$</div>
+        A máquina saiu da faixa de risco <b>sem energia externa</b>.</div>
+      <div class="box ana tiny fragment">É a Parte 7 + 8 + 9 juntas: vários modos, cada um silenciado por um ND na coordenada certa, com sintonias um pouco diferentes para cobrir a banda. A física do Lab 2, ×6 e em toneladas.</div>
+    </div>
+  </div>
+</section>
+
+<section class="compact" id="slide-ferr">
+  <style>#slide-ferr .card{padding:6px 10px}#slide-ferr .card h3{margin:0 0 2px}#slide-ferr .card p{font-size:.72em;line-height:1.25;margin:2px 0}#slide-ferr .formula{margin:4px 0;padding:4px 10px}#slide-ferr h2{margin-bottom:4px}</style>
+  <h2 style="margin-top:2px">Ferramentas e sistemas rotativos</h2>
+  <div class="cols">
+    <div class="card fragment" style="margin-top:0"><h3>LAVIBS-ND · neutralizadores</h3><p>Software GVIBS/UFPR (Fantin, 2022). Importa parâmetros modais (<code>.eig</code>) de MEF/ensaio, define banda e objetivo (minimax / "delta de Dirac"), otimiza por <b>algoritmo genético</b> ou quase-Newton. Saída: FRF primário × otimizado em inertância [dB].</p></div>
+    <div class="card fragment" style="margin-top:0"><h3>RotorDin (LAVIBS-RD) · rotores</h3><p>Viga de Euler–Bernoulli, modos, <b>Diagrama de Campbell</b>, mancais viscoelásticos, velocidades críticas, balanceamento e otimização por AG.</p></div>
+  </div>
+  <p class="tiny fragment" style="margin:5px 0 2px">Em rotores, a rotação cria forças <b>giroscópicas</b> $G_{rpm}$ dependentes da velocidade $\Omega_{rpm}$: as frequências naturais mudam com a rotação (ramos de Campbell; cruzar a linha de excitação = <b>velocidade crítica</b>):</p>
+  <div class="formula tiny fragment">$$[-\Omega^2 M+i\Omega(C+G_{rpm})+K]\,Q(\Omega)=F(\Omega)$$</div>
+  <div class="box ok tiny fragment"><b>Fecho do método:</b> parâmetros modais $(\Omega_j,\hat\Phi,\xi_j)$ → PEG (sem GDL extra) → otimização minimax → sintonia/massa/posição → peça física. <b>Toda a disciplina num pipeline.</b></div>
+</section>
+
+<style id="l7css">
+.l7wrap{position:relative;width:100%;max-width:1030px;margin:2px auto 0}
+.l7wrap>img{width:100%;display:block;border:1px solid #cfdae5;border-radius:8px;box-shadow:0 3px 12px #20385018}
+.l7 .mk{position:absolute;border:3px solid #c0392b;border-radius:5px;background:#c0392b14;z-index:2}
+.l7 .bd{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#c0392b;color:#fff;font-weight:800;font-size:.55em;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 2px 5px #0006}
+.l7 .lb{position:absolute;background:#ffffffee;border:2px solid #004a8e;border-radius:7px;padding:4px 9px;font-size:.56em;font-weight:bold;color:#00305c;z-index:3;box-shadow:0 2px 8px #20385026;line-height:1.22}
+.l7 .lb .n{display:inline-block;background:#c0392b;color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;font-size:.85em;margin-right:5px}
+.l7 .lb b{color:#c0392b}
+.l7 h2 .ps{color:#c0392b}
+</style>
+
+<section class="compact" id="l7-intro">
+  <span class="tag">Laboratório 7 · ferramenta LAVIBS-ND</span>
+  <h2 style="margin:4px 0 6px">Projetar o neutralizador, na prática</h2>
+  <p class="tiny" style="margin:0 0 10px">Software do GVIBS/UFPR. Dos parâmetros modais à FRF controlada, em cinco passos. Projeto real: uma linha de transmissão.</p>
+  <div class="flow tiny" style="gap:7px">
+    <div class="node fragment" data-fragment-index="1"><b>1 · Estrutura</b><br><span class="muted">modos</span></div><span class="arrow fragment" data-fragment-index="2">→</span>
+    <div class="node fragment" data-fragment-index="2"><b>2 · Neutralizador</b><br><span class="muted">dispositivo</span></div><span class="arrow fragment" data-fragment-index="3">→</span>
+    <div class="node fragment" data-fragment-index="3"><b>3 · Otimização</b><br><span class="muted">AG</span></div><span class="arrow fragment" data-fragment-index="4">→</span>
+    <div class="node fragment" data-fragment-index="4"><b>4 · Material</b><br><span class="muted">borracha</span></div><span class="arrow fragment" data-fragment-index="5">→</span>
+    <div class="node fragment" data-fragment-index="5"><b>5 · Resultado</b><br><span class="muted">FRF</span></div>
+  </div>
+  <div class="box ana tiny fragment" data-fragment-index="6" style="margin-top:12px"><b>A ideia:</b> um único neutralizador viscoelástico, bem sintonizado, derruba vários picos de ressonância de uma vez, sem energia externa.</div>
+</section>
+
+<section class="compact l7" id="l7-modal">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 1</span> · a estrutura e seus modos</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/modal.png" alt="LAVIBS-ND Structure data">
+    <div class="mk fragment" data-fragment-index="1" style="left:20.5%;top:36%;width:12%;height:7%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:20.5%;top:39.5%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:17%"><span class="n">1</span><b>3019 GDL</b>: tamanho do modelo de elementos finitos</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:20.5%;top:43.5%;width:12%;height:7%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:20.5%;top:47%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:35%"><span class="n">2</span><b>26 modos</b>: só esses importam, o projeto é feito no modal</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:44%;top:26.5%;width:13%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:44%;top:29.5%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:54%"><span class="n">3</span><b>massa primária 50 kg</b>: base da razão de massas</div>
+    <div class="mk fragment" data-fragment-index="4" style="left:1.5%;top:55%;width:27%;height:7%"></div>
+    <div class="bd fragment" data-fragment-index="4" style="left:1.5%;top:58.5%">4</div>
+    <div class="lb fragment" data-fragment-index="4" style="left:63%;top:72%"><span class="n">4</span><b>objetivo</b>: minimizar a resposta num ponto (nó 75)</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-neutr">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 2</span> · o neutralizador</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/neutralizer.png" alt="LAVIBS-ND Neutralizer data">
+    <div class="mk fragment" data-fragment-index="1" style="left:3.5%;top:14%;width:34%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:3.5%;top:17%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:16%"><span class="n">1</span><b>absorvedor viscoelástico</b>: o neutralizador (massa + borracha)</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:10.5%;top:38.5%;width:8%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:10.5%;top:41.5%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:38%"><span class="n">2</span><b>posição nodal 75</b>: onde o dispositivo é acoplado</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:28.5%;top:38.5%;width:26%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:28.5%;top:41.5%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:60%"><span class="n">3</span><b>sintonia 10–80 Hz</b>: a frequência que a otimização vai buscar</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-calc">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 3</span> · otimização por algoritmo genético</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/calc.png" alt="LAVIBS-ND Calculation parameters">
+    <div class="mk fragment" data-fragment-index="1" style="left:1.5%;top:17%;width:23%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:1.5%;top:20%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:62%;top:15%"><span class="n">1</span><b>algoritmos genéticos</b>: a técnica de otimização</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:1.5%;top:47%;width:30%;height:18%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:1.5%;top:46%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:62%;top:33%"><span class="n">2</span><b>40 indivíduos, 20 gerações</b>: a busca</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:1.5%;top:70%;width:30%;height:10%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:1.5%;top:69%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:62%;top:51%"><span class="n">3</span><b>banda 20–40 Hz</b>: onde reduzir a vibração</div>
+    <div class="mk fragment" data-fragment-index="4" style="left:34%;top:53%;width:23%;height:20%"></div>
+    <div class="bd fragment" data-fragment-index="4" style="left:34%;top:52%">4</div>
+    <div class="lb fragment" data-fragment-index="4" style="left:62%;top:69%"><span class="n">4</span><b>modos 6 a 14</b>: controlados de uma vez (razão 0,1)</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-mat">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 4</span> · o material viscoelástico</h2>
+  <div class="l7wrap" style="max-width:940px">
+    <img src="figuras/aula7/nomogram.png" alt="LAVIBS-ND nomograma">
+    <div class="mk fragment" data-fragment-index="1" style="left:30%;top:28%;width:28%;height:14%"></div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:16%"><span class="n">1</span>curva <b>vermelha</b>: módulo $G$ (rigidez) cresce com a frequência</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:24%;top:56%;width:34%;height:16%"></div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:40%"><span class="n">2</span>curva <b>azul</b>: fator de perda $\eta$ (amortecimento), tem um pico</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:66%"><span class="n">3</span>testados <b>Neoprene</b> e <b>Borracha Butílica</b>, a 303 K</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-res">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 5</span> · o resultado: picos achatados</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/result_butyl.png" alt="LAVIBS-ND resultado">
+    <div class="mk fragment" data-fragment-index="1" style="left:19%;top:20%;width:6%;height:33%"></div>
+    <div class="lb fragment" data-fragment-index="1" style="left:60%;top:20%"><span class="n">1</span><b>vermelho</b>: sistema primário, picos de ressonância altos</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:9%;top:44%;width:33%;height:12%"></div>
+    <div class="lb fragment" data-fragment-index="2" style="left:60%;top:42%"><span class="n">2</span><b>azul</b>: com o neutralizador, os picos caem na banda</div>
+    <div class="box ok tiny fragment" data-fragment-index="3" style="position:absolute;left:58%;top:66%;width:40%;margin:0"><b>1 dispositivo → vários modos.</b> Material e temperatura mudam o amortecimento, logo a atenuação.</div>
+  </div>
+</section>
+
+<section class="compact" id="slide-receita">
+  <style>#slide-receita .steps li{padding:3px 9px;margin:3px 0;font-size:.95em}#slide-receita .flow{margin:6px 0}#slide-receita .flow .node{font-size:.78em;padding:6px}#slide-receita h2{margin-bottom:4px}</style>
+  <h2 style="margin-top:2px">Receita de projeto e mapa mental</h2>
+  <div class="cols">
+    <ol class="steps tiny" style="margin-top:0">
+      <li class="fragment">Caracterizar a estrutura: $M,C,K$; $\Omega_j$ e modos $\hat\Phi$.</li>
+      <li class="fragment">Levantar a FRF $H(\Omega)$; achar picos e a banda de controle.</li>
+      <li class="fragment">Escolher <b>posições</b> fora das linhas nodais do modo-alvo.</li>
+      <li class="fragment">Escolher o <b>viscoelástico</b> na zona II (pico de $\eta$).</li>
+      <li class="fragment">Modelar por <b>PEG</b>: $m_{eq},c_{eq}$ somados, sem GDL extra.</li>
+      <li class="fragment"><b>Otimizar</b> (pontos fixos + TONL minimax) $\Omega_a,\xi_a$.</li>
+      <li class="fragment">Realizar a peça via fator $L$; verificar robustez e ensaiar.</li>
+    </ol>
+    <div>
+      <div class="flow tiny" style="flex-direction:column;gap:5px">
+        <div class="node"><b>Sinal</b> → <b>Sistema</b> $H(\Omega)$, picos</div>
+        <div class="node"><b>Absorvedor</b> pico→2 picos → <b>Pontos fixos</b></div>
+        <div class="node"><b>Viscoelástico</b> $G_c,\eta$ → <b>PEG</b> $m_{eq},c_{eq}$</div>
+        <div class="node"><b>Modal (MGL)</b> → <b>Otimização</b> min-max</div>
+        <div class="node"><b>Peça real</b> fator $L$, LAVIBS-ND</div>
+      </div>
+      <div class="box ok tiny" style="margin:5px 0 0"><b>Numa frase:</b> todo o curso é <b>remodelar a FRF</b> colocando, no lugar certo, a massa e o material certos, e provar que funciona.</div>
+    </div>
+  </div>
+  <div class="box tip tiny" style="margin-top:6px"><b>Regra de ouro:</b> neutralizador = frequência conhecida. Se a frequência varia muito, prefira amortecimento de banda larga ou controle semiativo.</div>
+</section>
+
+<section class="compact" id="slide-concl">
+  <style>#slide-concl li{margin:3px 0;font-size:.95em}#slide-concl ol.refs{font-size:.82em}#slide-concl .box{margin:5px 0}#slide-concl h3{margin:0 0 2px}#slide-concl h2{margin-bottom:4px}</style>
+  <h2 style="margin-top:2px">Conclusões e referências</h2>
+  <div class="cols">
+    <div>
+      <h3>Conclusões</h3>
+      <ul class="tiny" style="margin-top:2px">
+        <li class="fragment">Controle passivo = <b>remodelar a FRF</b> sem energia externa; troca um pico agudo por dois mansos.</li>
+        <li class="fragment">A <b>Teoria dos Pontos Fixos</b> dá sintonia e amortecimento ótimos; $\mu$ é o compromisso central.</li>
+        <li class="fragment">A <b>análise modal (MGL)</b> vira a estrutura na <b>soma de 1 GLs</b>: controlar um modo = absorvedor de 2 GL na coordenada certa.</li>
+        <li class="fragment">O <b>viscoelástico</b> dá rigidez + amortecimento num só elemento (zona II, atento a $T$).</li>
+        <li class="fragment">Os <b>PEG</b> (Espíndola &amp; Silva, 1992) reduzem o problema sem GDL extra: chave para MGL e rotores.</li>
+        <li class="fragment">Fecha com <b>otimização minimax</b> e realização física ($L$), hoje no <b>LAVIBS-ND</b>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Referências principais</h3>
+      <ol class="tiny refs" style="margin-top:2px">
+        <li>KORENEV &amp; REZNIKOV. <i>Dynamic Vibration Absorbers</i>. Wiley, 1993.</li>
+        <li>DEN HARTOG. <i>Mechanical Vibrations</i>. McGraw-Hill, 1956.</li>
+        <li>ESPÍNDOLA &amp; SILVA. Modal reduction by dynamic neutralizers. <i>10th IMAC</i>, 1992.</li>
+        <li>ESPÍNDOLA, BAVASTRI &amp; LOPES. Grupo hidrelétrico. <i>J. Vib. Control</i>, 2008.</li>
+        <li>SILVA &amp; BAVASTRI. Optimum set of dynamic neutralizers. <i>COBEM</i>, 2017.</li>
+        <li>BAGLEY &amp; TORVIK. Fractional calculus model. <i>J. Rheology</i>, 1986.</li>
+        <li>FANTIN. <i>LAVIBS-ND</i>, GVIBS/UFPR, 2022. · BAVASTRI, slides da disciplina, DEMEC/UFPR.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="muted tiny" style="margin-top:4px">Animações e analogias: elaboração própria, física verificada contra os programas do professor (<code>exercise5/6/11</code>, modelo viscoelástico de 4 parâmetros).</p>
+</section>
+
+<section class="center divider" style="padding-top:170px!important">
+  <h1>Obrigado!</h1>
+  <p>Perguntas?</p>
+  <p style="margin-top:16px"><span class="tag">Controle Passivo de Vibrações</span><span class="tag">PPGEM · DEMEC · UFPR</span></p>
+  <p class="muted" style="font-size:.8em;margin-top:12px">Mariana Ortiz · Romulo de Aguiar Beninca · Prof. Dr. Carlos Alberto Bavastri</p>
+</section>
+
 </div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
 <script>
-  Reveal.initialize({width:1130,height:800,margin:.02,center:false,hash:true,slideNumber:'c/t',transition:'slide'});
-  function renderMath(){document.querySelectorAll('.reveal section').forEach(function(el){
-    renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});});}
-  Reveal.on('ready',renderMath);
+/* ============ Reveal + KaTeX ============ */
+Reveal.initialize({hash:true,center:false,transition:'fade',slideNumber:'c/t',width:1130,height:800,margin:.015});
+function renderMath(){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+renderMath();
+document.getElementById('pdf').onclick=()=>{let u=location.href.split('?')[0];window.open(u+'?print-pdf','_blank');};
+if(location.search.includes('print-pdf'))window.addEventListener('load',()=>setTimeout(()=>window.print(),1600));
+
+/* ============ Números complexos ============ */
+const C=(re,im)=>({re,im:im||0});
+function cmul(a,b){return{re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re};}
+function cadd(){let r={re:0,im:0};for(const a of arguments){r.re+=a.re;r.im+=a.im;}return r;}
+function cdiv(a,b){const d=b.re*b.re+b.im*b.im;return{re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d};}
+function cabs(a){return Math.hypot(a.re,a.im);}
+function cpow_i(mag,p){/* (i*mag)^p */const r=Math.pow(mag,p),th=p*Math.PI/2;return{re:r*Math.cos(th),im:r*Math.sin(th)};}
+
+const PCFG={displayModeBar:false,responsive:true};
+const BASE={margin:{l:50,r:14,t:28,b:40},paper_bgcolor:'#fff',plot_bgcolor:'#f8fafc',font:{size:11}};
+
+/* ============ Materiais viscoelásticos (dados do professor) ============ */
+const MATS={
+ Neoprene:{g0:4.55e6,goo:4.18e8,bt:0.319,b1:0.00274,T0:273,t1:5.09,t2:46.5},
+ Butyl:{g0:1.76e5,goo:2.41e8,bt:0.424,b1:0.00424,T0:273,t1:9.91,t2:119},
+ C1002:{g0:6.5187e5,goo:1.0496e9,bt:0.54348,b1:0.039203,T0:267.46,t1:34.8402,t2:325.7473}
+};
+function Gstar(w,TkelvinC,P){ // TkelvinC em °C
+  const T=TkelvinC+273; const dt=T-P.T0; const alf=Math.pow(10,-P.t1*dt/(P.t2+dt));
+  const z=cpow_i(alf*w,P.bt);
+  const num=C(P.g0+P.goo*P.b1*z.re,P.goo*P.b1*z.im);
+  const den=C(1+P.b1*z.re,P.b1*z.im);
+  const g=cdiv(num,den);
+  return {re:g.re,im:g.im,mag:cabs(g),eta:g.im/g.re};
+}
+
+/* ============ LAB 1, RESSONÂNCIA ============ */
+(function(){
+  const rS=document.getElementById('rRes'),zS=document.getElementById('zRes');
+  const rV=document.getElementById('rResV'),zV=document.getElementById('zResV'),ro=document.getElementById('roRes');
+  const cv=document.getElementById('cvRes'),ctx=cv.getContext('2d');
+  const amp=(r,z)=>1/Math.sqrt((1-r*r)**2+(2*z*r)**2);
+  function chart(){
+    const z=+zS.value,r=+rS.value;const xs=[],yr=[],ym=[],yi=[];
+    for(let rr=0.1;rr<=2.5;rr+=0.01){xs.push(rr);const a=amp(rr,z);yr.push(a);ym.push(a*rr);yi.push(a*rr*rr);}
+    Plotly.react('chRes',[
+      {x:xs,y:yr,mode:'lines',line:{color:'#004a8e',width:3},name:'Receptância'},
+      {x:xs,y:ym,mode:'lines',line:{color:'#1e8449',width:1.6,dash:'dot'},name:'Mobilidade'},
+      {x:xs,y:yi,mode:'lines',line:{color:'#c0392b',width:1.6,dash:'dot'},name:'Inertância'},
+      {x:[r],y:[amp(r,z)],mode:'markers',marker:{color:'#c0392b',size:11}}
+    ],Object.assign({},BASE,{title:{text:'FRFs (normalizadas)',font:{size:12}},xaxis:{title:'Ω/Ωₙ',range:[0,2.5]},yaxis:{range:[0,Math.min(12,Math.max(6,amp(1,z)*1.15))]},showlegend:true,legend:{font:{size:9},orientation:'h',y:1.16}}),PCFG);
+  }
+  let t0=performance.now();
+  function anim(now){
+    const r=+rS.value,z=+zS.value,A=Math.min(amp(r,z),11);const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+    const cy=h/2,baseX=120,eqX=300,maxX=165;const disp=(A/11)*maxX*Math.sin(r*(now-t0)/350);const mx=eqX+disp;
+    ctx.fillStyle='#8aa0b5';ctx.fillRect(baseX-28,cy-70,16,140);
+    for(let i=0;i<7;i++){ctx.strokeStyle='#8aa0b5';ctx.beginPath();ctx.moveTo(baseX-28,cy-70+i*20);ctx.lineTo(baseX-40,cy-55+i*20);ctx.stroke();}
+    ctx.strokeStyle='#004a8e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(baseX-12,cy-18);
+    const n=10,len=mx-56-(baseX-12);for(let i=0;i<=n;i++){ctx.lineTo(baseX-12+len*i/n,cy-18+(i%2?16:-16));}ctx.lineTo(mx-56,cy-18);ctx.stroke();
+    ctx.strokeStyle='#c0392b';ctx.beginPath();ctx.moveTo(baseX-12,cy+22);ctx.lineTo((baseX-12+mx-56)/2,cy+22);ctx.stroke();
+    ctx.strokeRect((baseX-12+mx-56)/2,cy+12,26,20);ctx.beginPath();ctx.moveTo((baseX-12+mx-56)/2+26,cy+22);ctx.lineTo(mx-56,cy+22);ctx.stroke();
+    ctx.fillStyle='#21659e';ctx.strokeStyle='#00305c';ctx.lineWidth=2;ctx.fillRect(mx-56,cy-40,56,80);ctx.strokeRect(mx-56,cy-40,56,80);
+    ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText('m',mx-34,cy+7);
+    ctx.strokeStyle='#b9cee2';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(eqX,cy-78);ctx.lineTo(eqX,cy+78);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#c0392b';ctx.font='bold 13px Arial';ctx.fillText('F cos(Ω t)',mx+6,cy-48);
+    requestAnimationFrame(anim);
+  }
+  function upd(){rV.textContent=(+rS.value).toFixed(2);zV.textContent=(+zS.value).toFixed(2);
+    const r=+rS.value,z=+zS.value,a=amp(r,z);
+    ro.innerHTML='Amplificação ≈ <b>'+a.toFixed(2)+'</b>×. '+(a>5?'<b style="color:#c0392b">Ressonância!</b>':(r<0.7?'Quase-estático: a massa segue a força.':(r>1.4?'Inercial: a massa mal responde (isolamento).':'Zona de transição.')));chart();}
+  rS.oninput=upd;zS.oninput=upd;upd();requestAnimationFrame(anim);
+})();
+
+/* ============ Núcleo 2 GDL (fiel a exercise5) + primário ============ */
+const SYS={m1:1,k1:4e5};SYS.wn=Math.sqrt(SYS.k1/SYS.m1);
+function H2dof(w,m2,k2,c2){
+  const num=C(-w*w*m2+k2,w*c2);
+  const den=cadd(cmul(C(-w*w*m2+k2),C(-w*w*SYS.m1+SYS.k1)),C(-w*w*m2*k2),cmul(C(0,w*c2),C(-w*w*SYS.m1+SYS.k1-w*w*m2)));
+  return cdiv(num,den);
+}
+const Hprim=w=>cdiv(C(1,0),C(-SYS.m1*w*w+SYS.k1,0));
+
+/* ============ LAB 2, UM PICO VIRA DOIS ============ */
+(function(){
+  const muS=document.getElementById('muTMD'),aS=document.getElementById('aTMD'),zS=document.getElementById('zTMD');
+  const muV=document.getElementById('muTMDv'),aV=document.getElementById('aTMDv'),zV=document.getElementById('zTMDv'),ro=document.getElementById('roTMD');
+  const cv=document.getElementById('cvTMD');if(!cv)return;const ctx=cv.getContext('2d');
+  function build(){
+    const mu=+muS.value,al=+aS.value,z=+zS.value;const m2=mu*SYS.m1,w2=al*SYS.wn,k2=w2*w2*m2,c2=z*2*m2*SYS.wn;
+    const xs=[],yC=[],yP=[];
+    for(let b=0.5;b<=1.6;b+=0.004){const w=b*SYS.wn;xs.push(b);yC.push(Math.min(cabs(H2dof(w,m2,k2,c2))*SYS.k1,40));yP.push(Math.min(cabs(Hprim(w))*SYS.k1,40));}
+    Plotly.react('chTMD',[
+      {x:xs,y:yP,mode:'lines',line:{color:'#90a4b7',width:2,dash:'dot'},name:'só a estrutura'},
+      {x:xs,y:yC,mode:'lines',line:{color:'#004a8e',width:3},name:'com absorvedor'}
+    ],Object.assign({},BASE,{title:{text:'|H₁₁·k₁|, resposta da massa principal',font:{size:11}},xaxis:{title:'Ω/Ωₙ',range:[0.5,1.6]},yaxis:{range:[0,20]},legend:{orientation:'h',y:1.18,font:{size:9}}}),PCFG);
+    let peak=0;yC.forEach(v=>peak=Math.max(peak,v));
+    ro.innerHTML='μ='+mu.toFixed(2)+' · α='+al.toFixed(3)+' · ξ₂='+z.toFixed(3)+' → pico ≈ <b>'+peak.toFixed(1)+'</b>×'+(z<0.005?'  ·  <b style="color:#1e8449">zero perfeito em Ω=Ω₂</b>':'');
+  }
+  let t0=performance.now();
+  function anim(now){
+    const mu=+muS.value,al=+aS.value,z=+zS.value;const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+    const t=(now-t0)/320;const cx=w/2;const a1=Math.min(cabs(H2dof(SYS.wn,mu*SYS.m1,al*al*SYS.wn*SYS.wn*mu*SYS.m1,z*2*mu*SYS.m1*SYS.wn))*SYS.k1,14);
+    const d1=(a1/14)*55*Math.sin(t);const d2=((z<0.01?16:9))*Math.sin(t-(z>0.01?0.6:Math.PI));
+    ctx.fillStyle='#8aa0b5';ctx.fillRect(cx-150,18,300,12);
+    for(let i=0;i<14;i++){ctx.strokeStyle='#8aa0b5';ctx.beginPath();ctx.moveTo(cx-150+i*22,18);ctx.lineTo(cx-162+i*22,6);ctx.stroke();}
+    const m1y=120+d1;spring(cx-40,30,cx-40,m1y-30,'#004a8e');damper(cx+40,30,cx+40,m1y-30,'#c0392b');
+    ctx.fillStyle='#90a4b7';ctx.strokeStyle='#5b6b7d';ctx.lineWidth=2;ctx.fillRect(cx-85,m1y-30,170,58);ctx.strokeRect(cx-85,m1y-30,170,58);
+    ctx.fillStyle='#fff';ctx.font='bold 17px Arial';ctx.fillText('m₁ (estrutura)',cx-60,m1y+4);
+    const m2y=m1y+28+62+d2;spring(cx,m1y+28,cx,m2y-20,'#f39c12');
+    ctx.fillStyle='#f39c12';ctx.strokeStyle='#b9770e';ctx.fillRect(cx-40,m2y-20,80,40);ctx.strokeRect(cx-40,m2y-20,80,40);
+    ctx.fillStyle='#3a2a00';ctx.font='bold 14px Arial';ctx.fillText('m₂ (NDV)',cx-32,m2y+4);
+    requestAnimationFrame(anim);
+  }
+  function spring(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.lineWidth=3;const n=8,dy=(y2-y1)/n;ctx.beginPath();ctx.moveTo(x1,y1);for(let i=1;i<n;i++)ctx.lineTo(x1+(i%2?12:-12),y1+dy*i);ctx.lineTo(x2,y2);ctx.stroke();}
+  function damper(x1,y1,x2,y2,c){ctx.strokeStyle=c;ctx.lineWidth=3;const my=(y1+y2)/2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1,my-9);ctx.stroke();ctx.strokeRect(x1-10,my-9,20,18);ctx.beginPath();ctx.moveTo(x2,my+13);ctx.lineTo(x2,y2);ctx.stroke();}
+  function upd(){muV.textContent=(+muS.value).toFixed(2);aV.textContent=(+aS.value).toFixed(3);zV.textContent=(+zS.value).toFixed(3);build();}
+  muS.oninput=upd;aS.oninput=upd;zS.oninput=upd;upd();requestAnimationFrame(anim);
+})();
+
+/* ============ LAB 3, PONTOS FIXOS (fiel a exercise5) ============ */
+(function(){
+  const muS=document.getElementById('muFP'),muV=document.getElementById('muFPv'),ro=document.getElementById('roFP');
+  function build(){
+    const mu=+muS.value,m2=mu*SYS.m1;
+    // Tudo na sintonia ÓTIMA (α_opt) para que P e Q sejam realmente compartilhados e de alturas iguais
+    const a0=1/(1+mu),w2=a0*SYS.wn,k2opt=m2*w2*w2;
+    const zopt=Math.sqrt(3*mu/(8*(1+mu)**3));             // ξ₂ referido a Ωₙ (Den Hartog)
+    const c2o=zopt*2*m2*SYS.wn;
+    function curve(c2,color,wd){const xs=[],ys=[];for(let b=0.6;b<=1.45;b+=0.003){xs.push(b);ys.push(Math.min(cabs(H2dof(b*SYS.wn,m2,k2opt,c2))*SYS.k1,30));}return{x:xs,y:ys,mode:'lines',line:{color:color,width:wd},showlegend:false};}
+    const traces=[];
+    [0.03,0.07,0.5].forEach(xi=>traces.push(curve(xi*2*m2*SYS.wn,'#c7d3e0',1.2)));   // ξ₂ variados
+    traces.push(curve(0,'#1e8449',1.8));          // c₂=0 (dois picos)
+    traces.push(curve(1e12,'#c0392b',1.8));       // c₂=∞ (massas travadas)
+    traces.push(curve(c2o,'#004a8e',4));          // ÓTIMO
+    // marcadores dos pontos fixos P e Q: interseções das curvas c₂=0 e c₂=∞
+    const c0=curve(0,'',1),cinf=curve(1e12,'',1);let pts=[];
+    for(let i=1;i<c0.y.length;i++){const d1=c0.y[i-1]-cinf.y[i-1],d2=c0.y[i]-cinf.y[i];if(d1===0||d1*d2<0){pts.push({x:c0.x[i],y:(c0.y[i]+cinf.y[i])/2});}}
+    if(pts.length>=2){traces.push({x:[pts[0].x,pts[pts.length-1].x],y:[pts[0].y,pts[pts.length-1].y],mode:'markers+text',text:['P','Q'],textposition:'top center',marker:{color:'#00305c',size:9,symbol:'circle'},showlegend:false});}
+    const peak=Math.sqrt(1+2/mu);
+    Plotly.react('chFP',traces,Object.assign({},BASE,{title:{text:'Pontos fixos P e Q (sintonia α_opt)',font:{size:12}},xaxis:{title:'Ω/Ωₙ',range:[0.6,1.45]},yaxis:{title:'|H₁₁·k₁|',range:[0,Math.min(16,peak*2.4)]},showlegend:false}),PCFG);
+    ro.innerHTML='μ='+mu.toFixed(2)+' → α_opt='+a0.toFixed(3)+', ξ₂_opt='+zopt.toFixed(3)+' (referido a Ωₙ). Pico ótimo ≈ <b>√(1+2/μ)='+peak.toFixed(2)+'×</b>. Em α_opt, <b>P e Q têm a mesma altura</b> e todas as curvas passam por eles.';
+  }
+  muS.oninput=()=>{muV.textContent=(+muS.value).toFixed(2);build();};muV.textContent=(+muS.value).toFixed(2);build();
+})();
+
+/* ============ LAB 4, VISCOELÁSTICO G*(Ω,T) ============ */
+(function(){
+  const matS=document.getElementById('matVE'),tS=document.getElementById('tVE'),tV=document.getElementById('tVEv'),ro=document.getElementById('roVE');
+  if(!matS)return;
+  function build(){
+    const P=MATS[matS.value],T=+tS.value;const xs=[],mg=[],et=[];
+    for(let e=0;e<=4;e+=0.03){const f=Math.pow(10,e);const g=Gstar(2*Math.PI*f,T,P);xs.push(f);mg.push(g.mag/1e6);et.push(Math.abs(g.eta));}
+    Plotly.react('chVE',[
+      {x:xs,y:mg,mode:'lines',line:{color:'#004a8e',width:3},name:'|Gc|',yaxis:'y'},
+      {x:xs,y:et,mode:'lines',line:{color:'#c0392b',width:3},name:'η',yaxis:'y2'}
+    ],Object.assign({},BASE,{title:{text:'Módulo complexo vs. frequência',font:{size:12}},margin:{l:52,r:44,t:28,b:40},
+      xaxis:{title:'frequência [Hz]',type:'log',range:[0,4]},
+      yaxis:{title:'|Gc| [MPa]',type:'log'},
+      yaxis2:{title:'η',overlaying:'y',side:'right',showgrid:false,rangemode:'tozero'},
+      showlegend:false}),PCFG);
+    const g=Gstar(2*Math.PI*100,T,P);
+    ro.innerHTML=matS.value+' a '+T+' °C, em 100 Hz: |Gc| ≈ <b>'+(g.mag/1e6).toFixed(1)+' MPa</b>, η ≈ <b>'+Math.abs(g.eta).toFixed(2)+'</b>. A temperatura desliza as curvas (superposição frequência–temperatura).';
+  }
+  matS.onchange=build;tS.oninput=()=>{tV.textContent=tS.value;build();};
+  tV.textContent=tS.value;build();
+})();
+
+/* ============ PEG (viscoso, fiel a fobj3) ============ */
+function pegVisc(w,wn2,ksi2,m2){
+  const ep=w/wn2;const den=(-ep*ep+1)**2+(2*ksi2*ep)**2;
+  const meq=-m2*(ep*ep-(1+(2*ksi2*ep)**2))/den;
+  const ceq=m2*wn2*2*ksi2*ep**4/den;
+  return {meq,ceq};
+}
+/* ============ LAB 5, PEG ============ */
+(function(){
+  const muS=document.getElementById('muPEG'),aS=document.getElementById('aPEG'),zS=document.getElementById('zPEG');
+  const muV=document.getElementById('muPEGv'),aV=document.getElementById('aPEGv'),zV=document.getElementById('zPEGv'),ro=document.getElementById('roPEG');
+  function build(){
+    const mu=+muS.value,al=+aS.value,z=+zS.value;const m2=mu*SYS.m1,wn2=al*SYS.wn,k2=wn2*wn2*m2,c2=z*2*m2*wn2;
+    const xb=[],mq=[],cq=[],bb=[],yPEG=[],y2=[];
+    for(let b=0.5;b<=1.6;b+=0.005){const w=b*SYS.wn;const p=pegVisc(w,wn2,z,m2);
+      xb.push(b);mq.push(p.meq/m2);cq.push(p.ceq);
+      const Hp=cdiv(C(1,0),C(-w*w*(SYS.m1+p.meq)+SYS.k1,w*p.ceq));
+      bb.push(b);yPEG.push(Math.min(cabs(Hp)*SYS.k1,30));y2.push(Math.min(cabs(H2dof(w,m2,k2,c2))*SYS.k1,30));}
+    Plotly.react('chPEGa',[
+      {x:xb,y:mq,mode:'lines',line:{color:'#6c3483',width:2.5},name:'m_eq/m₂',yaxis:'y'},
+      {x:xb,y:cq,mode:'lines',line:{color:'#1e8449',width:2,dash:'dot'},name:'c_eq',yaxis:'y2'}
+    ],Object.assign({},BASE,{title:{text:'Parâmetros equivalentes',font:{size:10}},margin:{l:40,r:40,t:24,b:30},xaxis:{title:'Ω/Ωₙ',range:[0.5,1.6]},yaxis:{title:'m_eq/m₂',titlefont:{size:9}},yaxis2:{overlaying:'y',side:'right',showgrid:false,titlefont:{size:9}},showlegend:false}),PCFG);
+    Plotly.react('chPEGb',[
+      {x:bb,y:y2,mode:'lines',line:{color:'#c0392b',width:4,dash:'dot'},name:'2 GDL exato'},
+      {x:bb,y:yPEG,mode:'lines',line:{color:'#004a8e',width:2},name:'PEG (1 GDL)'}
+    ],Object.assign({},BASE,{title:{text:'FRF: PEG ≡ 2 GDL',font:{size:10}},margin:{l:40,r:14,t:24,b:32},xaxis:{title:'Ω/Ωₙ',range:[0.5,1.6]},yaxis:{range:[0,16]},legend:{orientation:'h',y:1.22,font:{size:8}}}),PCFG);
+    ro.innerHTML='As duas curvas de FRF coincidem → o neutralizador foi reduzido a <b>m_eq(Ω)+c_eq(Ω)</b> sem GDL extra.';
+  }
+  muS.oninput=()=>{muV.textContent=(+muS.value).toFixed(2);build();};
+  aS.oninput=()=>{aV.textContent=(+aS.value).toFixed(3);build();};
+  zS.oninput=()=>{zV.textContent=(+zS.value).toFixed(3);build();};
+  build();
+})();
+
+/* ============ LAB 6, OTIMIZAÇÃO (viscoelástico, fiel a exercise11) ============ */
+(function(){
+  const matS=document.getElementById('matOpt'),faS=document.getElementById('faOpt'),faV=document.getElementById('faOptV'),ro=document.getElementById('roOpt');
+  const P={m1:0.191,k1:17.4e4};P.wn=Math.sqrt(P.k1/P.m1);const mu=0.1,m2=mu*P.m1;const T=20;
+  const w=[];for(let x=0;x<=2000;x+=2)w.push(x);const ob=w.filter(x=>x>=100&&x<=1500);
+  function Hcoupled(wa){const mat=MATS[matS.value];const Gwa=Gstar(wa,T,mat);
+    return om=>{const G=Gstar(om,T,mat);const r=G.re/Gwa.re,eta=G.im/G.re,ep=om/wa;
+      const den=(ep*ep-r)**2+(r*eta)**2;
+      const meq=-m2*r*(ep*ep-r*(1+eta*eta))/den;
+      const ceq=m2*wa*r*eta*ep**3/den;
+      return cabs(cdiv(C(1,0),C(-om*om*(P.m1+meq)+P.k1,om*ceq)));};}
+  function maxband(wa){const f=Hcoupled(wa);let mx=0;ob.forEach(om=>mx=Math.max(mx,f(om)));return mx;}
+  function draw(wa,extra){const f=Hcoupled(wa);const yp=w.map(om=>Math.min(cabs(Hprim2(om)),6e-5));const yc=w.map(om=>Math.min(f(om),6e-5));
+    Plotly.react('chOpt',[
+      {x:w.map(x=>x/2/Math.PI),y:yp,mode:'lines',line:{color:'#263548',width:2,dash:'dot'},name:'primário'},
+      {x:w.map(x=>x/2/Math.PI),y:yc,mode:'lines',line:{color:'#c0392b',width:3},name:'com NDV'}
+    ],Object.assign({},BASE,{title:{text:'Receptância |H₁₁|  '+(extra||''),font:{size:11}},xaxis:{title:'f [Hz]',range:[0,320]},yaxis:{title:'|H| [m/N]',range:[0,5e-5],exponentformat:'e'},shapes:[{type:'rect',xref:'x',yref:'paper',x0:100/2/Math.PI,x1:1500/2/Math.PI,y0:0,y1:1,fillcolor:'#004a8e11',line:{width:0}}],legend:{orientation:'h',y:1.16,font:{size:9}}}),PCFG);}
+  function Hprim2(om){return cdiv(C(1,0),C(-P.m1*om*om+P.k1,2*P.m1*0.0001*Math.sqrt(P.k1/P.m1)*om));}
+  function showManual(){const wa=2*Math.PI*(+faS.value);faV.textContent=faS.value;draw(wa,'');const mx=maxband(wa);ro.innerHTML='Sintonia Ωₐ/2π = <b>'+faS.value+' Hz</b> → maior pico na banda = <b>'+mx.toExponential(2)+'</b> m/N.';}
+  faS.oninput=showManual;matS.onchange=showManual;
+  document.getElementById('btnReset').onclick=()=>{faS.value=150;showManual();};
+  document.getElementById('btnOpt').onclick=()=>{
+    // busca minimax em Ωa (grid + refino), animando
+    let lo=90,hi=250,best=null;const grid=[];for(let f=lo;f<=hi;f+=1)grid.push(f);
+    let i=0;const seq=[];grid.forEach(f=>seq.push(f));
+    // avalia todos, anima do pior ao ótimo progressivamente
+    let evaluated=grid.map(f=>({f,v:maxband(2*Math.PI*f)}));
+    evaluated.sort((a,b)=>b.v-a.v); // do pior ao melhor
+    const frames=evaluated.filter((_,k)=>k%3===0||k===evaluated.length-1);
+    let k=0;ro.innerHTML='Otimizando (minimax)…';
+    const timer=setInterval(()=>{
+      if(k>=frames.length){const opt=evaluated[evaluated.length-1];faS.value=Math.round(opt.f);faV.textContent=faS.value;draw(2*Math.PI*opt.f,', ÓTIMO');
+        ro.innerHTML='<b style="color:#1e8449">Ótimo encontrado:</b> Ωₐ/2π ≈ <b>'+Math.round(opt.f)+' Hz</b>, maior pico = <b>'+opt.v.toExponential(2)+'</b> m/N (material '+matS.value+').';clearInterval(timer);return;}
+      const fr=frames[k];draw(2*Math.PI*fr.f,', testando '+Math.round(fr.f)+' Hz');faV.textContent=Math.round(fr.f);k++;
+    },90);
+  };
+  showManual();
+})();
+
+/* =======================================================================
+   CENAS 3D CONCEITUAIS (Plotly 3D, estilo slide-bando) + registro de cenas
+   ======================================================================= */
+const SCENES3D={};
+function regScene(id,o){SCENES3D[id]=o;}
+const SURF_BLUE=[[0,'#eef5fc'],[0.35,'#86b0d8'],[0.7,'#2f6aa6'],[1,'#00305c']];
+/* câmera orbitando numa esfera, elevação oscilando (como o modo cinema do slide-bando) */
+function orbitEye(ang,dist,zbase,amp){
+  const u=0.5-0.5*Math.cos(ang*0.45);
+  const ez=zbase+u*(dist*amp-zbase);
+  const rh=Math.sqrt(Math.max(0.05,dist*dist-ez*ez));
+  return {x:rh*Math.cos(ang),y:rh*Math.sin(ang),z:ez};
+}
+
+/* ----------------- CENA A: placa vibrando nos modos ----------------- */
+(function(){
+  const ID='slide-plate3d', HID='plate3d';
+  const a=1.6,b=1.0,nx=26,ny=20,A=0.17;
+  const xs=[],ys=[]; for(let i=0;i<nx;i++)xs.push(a*i/(nx-1)); for(let j=0;j<ny;j++)ys.push(b*j/(ny-1));
+  const MODES={'11':{m:1,n:1,ax:0.5,ay:0.5},'21':{m:2,n:1,ax:0.75,ay:0.5},'22':{m:2,n:2,ax:0.75,ay:0.75}};
+  const f11=1/(a*a)+1/(b*b);
+  const phi=(mo,xi,eta)=>Math.sin(mo.m*Math.PI*xi)*Math.sin(mo.n*Math.PI*eta);
+  let mode='11', ph=0, playing=true, cine=false, neu=false, raf=null, last=0, ang=0, built=false;
+  function Zmat(s){const Z=[];for(let j=0;j<ny;j++){const row=[];const eta=ys[j]/b;for(let i=0;i<nx;i++){row.push(A*phi(MODES[mode],xs[i]/a,eta)*s);}Z.push(row);}return Z;}
+  function neuPt(s){const mo=MODES[mode];const x=a*mo.ax,y=b*mo.ay;const zp=A*phi(mo,mo.ax,mo.ay)*s;const zn=zp- A*1.5*phi(mo,mo.ax,mo.ay)*s +0.02;return {x:[x],y:[y],z:[Math.max(zn,-A*1.4)+0.33]};}
+  function layout(){return{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',showlegend:false,
+    scene:{xaxis:{title:'x',range:[0,a],showbackground:true,backgroundcolor:'#f6fafe',gridcolor:'#dde5ee',tickfont:{size:8}},
+      yaxis:{title:'y',range:[0,b],showbackground:true,backgroundcolor:'#f6fafe',gridcolor:'#dde5ee',tickfont:{size:8}},
+      zaxis:{title:'',range:[-0.55,0.75],gridcolor:'#dde5ee',tickfont:{size:8}},
+      camera:{eye:{x:1.35,y:1.25,z:0.75}},aspectratio:{x:1.25,y:0.85,z:0.7}}};}
+  function build(){const host=document.getElementById(HID);if(!host||built)return;
+    Plotly.newPlot(host,[
+      {type:'surface',x:xs,y:ys,z:Zmat(0),colorscale:SURF_BLUE,cmin:-A,cmax:A,showscale:false,opacity:0.97,
+       contours:{z:{show:true,usecolormap:true,width:1,start:-A,end:A,size:A/4}},lighting:{ambient:.72,diffuse:.55},hoverinfo:'skip'},
+      {type:'scatter3d',mode:'markers',x:[0.001],y:[0.001],z:[-5],marker:{size:9,color:'#c0392b',symbol:'square',line:{color:'#7b1a10',width:2}},hoverinfo:'skip',visible:false}
+    ],layout(),{displayModeBar:false,responsive:true});
+    built=true;cap();
+  }
+  function cap(){const el=document.getElementById('capPlate');if(!el)return;const mo=MODES[mode];const r=Math.sqrt((mo.m*mo.m/(a*a)+mo.n*mo.n/(b*b))/f11);el.innerHTML='Ω<sub>'+(mode==='11'?'1':mode==='21'?'2':'3')+'</sub> ≈ '+r.toFixed(2).replace('.',',')+' · Ω₁'+(neu?' · neutralizador sintonizado':'');}
+  function draw(){const host=document.getElementById(HID);if(!host||!built)return;const s=Math.sin(ph);
+    Plotly.restyle(host,{z:[Zmat(s)]},[0]);
+    if(neu){const p=neuPt(s);Plotly.restyle(host,{x:[p.x],y:[p.y],z:[p.z],visible:true},[1]);}
+  }
+  function step(ts){raf=null;if(!(playing||cine)){return;}const dt=Math.min(0.06,(ts-last)/1000);last=ts;
+    if(playing){ph+=dt*2.3;draw();}
+    if(cine){ang+=dt*0.3;const host=document.getElementById(HID);if(host)Plotly.relayout(host,{'scene.camera.eye':orbitEye(ang,2.1,0.55,0.9)});}
+    if(playing||cine)raf=requestAnimationFrame(step);}
+  function run(){if(raf)return;last=performance.now();raf=requestAnimationFrame(step);}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+  function wire(){
+    const q=s=>document.querySelector('#'+ID+' '+s);
+    const pl=document.getElementById('btnPlatePlay');
+    pl&&(pl.onclick=()=>{playing=!playing;pl.textContent=playing?'⏸ Pausar':'▶ Tocar';pl.classList.toggle('go',playing);if(playing)run();});
+    const rei=document.getElementById('btnPlateRei');rei&&(rei.onclick=()=>{ph=0;draw();});
+    const ci=document.getElementById('btnPlateCine');ci&&(ci.onclick=()=>{cine=!cine;ci.classList.toggle('on',cine);if(cine)run();});
+    const nb=document.getElementById('btnPlateNeu');nb&&(nb.onclick=()=>{neu=!neu;nb.classList.toggle('on',neu);const host=document.getElementById(HID);if(!neu&&host)Plotly.restyle(host,{visible:false},[1]);cap();draw();});
+    document.querySelectorAll('#'+ID+' [data-mode]').forEach(btn=>btn.onclick=()=>{mode=btn.getAttribute('data-mode');document.querySelectorAll('#'+ID+' [data-mode]').forEach(b=>b.removeAttribute('data-active'));btn.setAttribute('data-active','1');cap();draw();});
+    document.addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R'){if(document.querySelector('#'+ID+'.present')){ph=0;draw();}}});
+  }
+  regScene(ID,{build:()=>{build();wire();},resume:()=>{playing=true;const pl=document.getElementById('btnPlatePlay');pl&&(pl.textContent='⏸ Pausar',pl.classList.add('go'));run();},pause:()=>{stop();}});
+})();
+
+/* ----------------- CENA B: a paisagem da FRF ----------------- */
+(function(){
+  const ID='slide-frf3d', HID='frf3d';
+  const m1=1,k1=4e5,wn=Math.sqrt(k1/m1),mu=0.12,wa=wn/(1+mu),m2=mu*m1,k2=m2*wa*wa;
+  const xi1=0.01,c1=2*xi1*Math.sqrt(k1*m1);
+  const xi2a=(1+mu)*Math.sqrt(3*mu/(8*Math.pow(1+mu,3))),c2opt=2*xi2a*m2*wa,c2max=5*c2opt;
+  const nx=70,ny=22,ZMAX=14;
+  const rs=[],c2s=[]; for(let i=0;i<nx;i++)rs.push(0.62+(1.42-0.62)*i/(nx-1)); for(let j=0;j<ny;j++)c2s.push(c2max*j/(ny-1));
+  function amp(r,c2){const w=r*wn;
+    const Z11={re:-w*w*m1+k1+k2,im:w*(c1+c2)},Z22={re:-w*w*m2+k2,im:w*c2},Z12={re:-k2,im:-w*c2};
+    const det=cadd(cmul(Z11,Z22),{re:-(Z12.re*Z12.re-Z12.im*Z12.im),im:-(2*Z12.re*Z12.im)});
+    return Math.min(ZMAX,cabs(cdiv(Z22,det))*k1);}
+  function Zmat(){const Z=[];for(let j=0;j<ny;j++){const row=[];for(let i=0;i<nx;i++)row.push(amp(rs[i],c2s[j]));Z.push(row);}return Z;}
+  function slice(c2){const x=[],y=[],z=[];for(let i=0;i<nx;i++){x.push(rs[i]);y.push(c2);z.push(amp(rs[i],c2)+0.05);}return{x,y,z};}
+  let built=false,cine=false,sweeping=false,ang=0,cs=0,raf=null,last=0;
+  function layout(){return{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',showlegend:false,
+    scene:{xaxis:{title:'Ω/Ωₙ',range:[0.62,1.42],gridcolor:'#dde5ee',tickfont:{size:8}},
+      yaxis:{title:'c₂',range:[0,c2max],gridcolor:'#dde5ee',tickfont:{size:8}},
+      zaxis:{title:'|X₁/X_est|',range:[0,ZMAX],gridcolor:'#dde5ee',tickfont:{size:8}},
+      camera:{eye:{x:1.55,y:-1.45,z:0.95}},aspectratio:{x:1.1,y:1,z:0.7}}};}
+  function build(){const host=document.getElementById(HID);if(!host||built)return;
+    const opt=slice(c2opt),zero=slice(0.0001),cur=slice(0.0001);
+    Plotly.newPlot(host,[
+      {type:'surface',x:rs,y:c2s,z:Zmat(),colorscale:[[0,'#1e8449'],[0.35,'#9fd0a6'],[0.6,'#f6e4b0'],[0.8,'#e59a63'],[1,'#c0392b']],cmin:0,cmax:ZMAX,showscale:false,opacity:0.9,lighting:{ambient:.78,diffuse:.5},hoverinfo:'skip'},
+      {type:'scatter3d',mode:'lines',x:zero.x,y:zero.y,z:zero.z,line:{color:'#1e8449',width:5},hoverinfo:'skip',name:'c₂=0'},
+      {type:'scatter3d',mode:'lines',x:opt.x,y:opt.y,z:opt.z,line:{color:'#004a8e',width:7},hoverinfo:'skip',name:'ótimo'},
+      {type:'scatter3d',mode:'lines',x:cur.x,y:cur.y,z:cur.z,line:{color:'#c0392b',width:6,dash:'solid'},hoverinfo:'skip',visible:false,name:'atual'}
+    ],layout(),{displayModeBar:false,responsive:true});
+    built=true;capTxt(c2opt,true);
+  }
+  function capTxt(c2,isOpt){const el=document.getElementById('capFrf');if(!el)return;let pk=0;for(let i=0;i<nx;i++)pk=Math.max(pk,amp(rs[i],c2));el.innerHTML=(isOpt?'curva azul = c₂ ótimo · ':'c₂ = '+(c2/c2opt).toFixed(2).replace('.',',')+'·c₂ótimo · ')+'pico ≈ '+pk.toFixed(1).replace('.',',')+'×';}
+  function step(ts){raf=null;if(!(cine||sweeping))return;const dt=Math.min(0.06,(ts-last)/1000);last=ts;const host=document.getElementById(HID);
+    if(sweeping){cs+=dt*0.33;let fr=cs%2;let frac=fr<1?fr:2-fr;const c2=frac*c2max;const sl=slice(c2);if(host)Plotly.restyle(host,{x:[sl.x],y:[sl.y],z:[sl.z],visible:true},[3]);capTxt(c2,false);}
+    if(cine){ang+=dt*0.3;if(host)Plotly.relayout(host,{'scene.camera.eye':orbitEye(ang,2.3,0.9,0.85)});}
+    if(cine||sweeping)raf=requestAnimationFrame(step);}
+  function run(){if(raf)return;last=performance.now();raf=requestAnimationFrame(step);}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+  function wire(){
+    const sw=document.getElementById('btnFrfSweep');sw&&(sw.onclick=()=>{sweeping=!sweeping;sw.textContent=sweeping?'⏸ Varrendo':'▶ Varrer c₂';sw.classList.toggle('go',sweeping);const host=document.getElementById(HID);if(!sweeping){if(host)Plotly.restyle(host,{visible:false},[3]);capTxt(c2opt,true);}else run();});
+    const ci=document.getElementById('btnFrfCine');ci&&(ci.onclick=()=>{cine=!cine;ci.classList.toggle('on',cine);if(cine)run();});
+    const rv=document.getElementById('btnFrfReset');rv&&(rv.onclick=()=>{const host=document.getElementById(HID);if(host)Plotly.relayout(host,{'scene.camera.eye':{x:1.55,y:-1.45,z:0.95}});});
+  }
+  regScene(ID,{build:()=>{build();wire();},resume:()=>{},pause:()=>{stop();}});
+})();
+
+/* ----------------- PROJETO EM 4 FASES (resolução animada) ----------------- */
+(function(){
+  const ID='slide-proj', HID='chProj';
+  const m1=1,k1=4e5,wn=Math.sqrt(k1/m1),mu=0.1,m2=mu*m1;
+  const xi1=0.01,c1=2*xi1*Math.sqrt(k1*m1);
+  const aopt=1/(1+mu),xi2n=Math.sqrt(3*mu/(8*Math.pow(1+mu,3))),xi2a=(1+mu)*xi2n,waopt=aopt*wn,c2opt=2*xi2a*m2*waopt,pkopt=Math.sqrt(1+2/mu);
+  const nx=140,rs=[];for(let i=0;i<nx;i++)rs.push(0.6+(1.46-0.6)*i/(nx-1));
+  function amp(r,c2,al){const w=r*wn,k2=m2*al*al*wn*wn;
+    const Z11={re:-w*w*m1+k1+k2,im:w*(c1+c2)},Z22={re:-w*w*m2+k2,im:w*c2},Z12={re:-k2,im:-w*c2};
+    const Z12s={re:Z12.re*Z12.re-Z12.im*Z12.im,im:2*Z12.re*Z12.im};
+    const det=cadd(cmul(Z11,Z22),{re:-Z12s.re,im:-Z12s.im});
+    return cabs(cdiv(Z22,det))*k1;}
+  function prim(r){const w=r*wn;return k1/Math.hypot(-w*w*m1+k1,w*c1);}
+  function fixedPts(al){const big=1e7,out=[];let pd=amp(rs[0],0,al)-amp(rs[0],big,al);
+    for(let i=1;i<nx;i++){const d=amp(rs[i],0,al)-amp(rs[i],big,al);
+      if(d*pd<0){const r=rs[i-1]+(rs[i]-rs[i-1])*Math.abs(pd)/(Math.abs(pd)+Math.abs(d));const h=amp(r,big,al);if(h>1&&h<8)out.push({r,h});}pd=d;}
+    return out.slice(0,2);}
+  let phase=0,alpha=1,c2=0,raf=null,built=false,playTimer=null;
+  const clip=y=>Math.min(y,6.2);
+  function layout(){return Object.assign({},BASE,{title:{text:'|X₁/X_est|  (μ=0,10)',font:{size:12}},
+    xaxis:{title:'Ω/Ωₙ',range:[0.6,1.46]},yaxis:{range:[0,6],title:''},showlegend:false,
+    margin:{l:42,r:10,t:26,b:38}});}
+  function traces(){
+    if(phase===0){const y=rs.map(r=>clip(prim(r)));
+      return [{x:rs,y,mode:'lines',line:{color:'#004a8e',width:3},hoverinfo:'skip'},
+              {x:[1],y:[6],mode:'text',text:['↑ ≈50×'],textfont:{color:'#c0392b',size:12},hoverinfo:'skip'}];}
+    const main=rs.map(r=>clip(amp(r,c2,alpha)));
+    const T=[];
+    // curvas finas de c2 variados (contexto) nas fases 2-3
+    if(phase>=1){[0,0.25,0.6,1.5,4].forEach(f=>{const cc=f*c2opt;T.push({x:rs,y:rs.map(r=>clip(amp(r,cc,alpha))),mode:'lines',line:{color:'#c7d3e0',width:1},hoverinfo:'skip'});});}
+    T.push({x:rs,y:main,mode:'lines',line:{color:'#004a8e',width:3.4},hoverinfo:'skip'});
+    const fps=fixedPts(alpha);
+    if(fps.length){T.push({x:fps.map(p=>p.r),y:fps.map(p=>p.h),mode:'markers+text',text:fps.map((_,i)=>i===0?' P':' Q'),textposition:'top center',textfont:{size:13,color:'#c0392b'},marker:{color:'#c0392b',size:9,line:{color:'#7b1a10',width:1.5}},hoverinfo:'skip'});}
+    return T;}
+  function draw(){const host=document.getElementById(HID);if(!host)return;Plotly.react(host,traces(),layout(),PCFG);}
+  const NOTES=['<b>Fase 1:</b> o sistema sozinho tem um pico ≈50×, o alvo a derrubar.',
+    '<b>Fase 2:</b> pendurando a 2ª massa (c₂=0), o pico vira <b>dois</b>. Toda curva de c₂ cruza em <b>P</b> e <b>Q</b>.',
+    '<b>Fase 3:</b> ajusto a sintonia α até <b>P e Q ficarem na mesma altura</b>, é α<sub>opt</sub>=1/(1+μ)=0,909.',
+    '<b>Fase 4:</b> ajusto ξ₂ até os picos <b>tangenciarem P,Q na horizontal</b>. Pico mínimo = √(1+2/μ) ≈ 4,58×.'];
+  function hl(){document.querySelectorAll('#'+ID+' .phase-step').forEach(c=>c.setAttribute('data-on',c.getAttribute('data-ph')==phase?'1':'0'));
+    document.querySelectorAll('#projTab tr[data-ph]').forEach(tr=>tr.classList.toggle('pick',tr.getAttribute('data-ph')==phase));
+    const n=document.getElementById('projNote');if(n)n.innerHTML=NOTES[phase];
+    const cp=document.getElementById('capProj');if(cp)cp.textContent='Fase '+(phase+1)+' de 4';}
+  function settle(p){if(p<=1){alpha=1;c2=0;}else if(p===2){alpha=aopt;c2=0;}else{alpha=aopt;c2=c2opt;}}
+  function animate(set,from,to,done){if(raf)cancelAnimationFrame(raf);const t0=performance.now(),dur=850;
+    (function fr(now){const u=Math.min(1,(now-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;set(from+(to-from)*e);draw();if(u<1)raf=requestAnimationFrame(fr);else{raf=null;done&&done();}})(performance.now());}
+  function next(){if(phase>=3)return;
+    if(phase===0){phase=1;settle(1);draw();hl();}
+    else if(phase===1){phase=2;animate(v=>alpha=v,1,aopt,()=>{settle(2);draw();hl();});hl();}
+    else if(phase===2){phase=3;animate(v=>c2=v,0,c2opt,()=>{settle(3);draw();hl();});hl();}}
+  function prev(){if(phase<=0)return;phase--;settle(phase);draw();hl();}
+  function jump(p){phase=p;settle(p);draw();hl();}
+  function stopPlay(){if(playTimer){clearTimeout(playTimer);playTimer=null;}const b=document.getElementById('btnProjPlay');b&&(b.textContent='▶ Rodar projeto');}
+  function play(){stopPlay();const b=document.getElementById('btnProjPlay');b&&(b.textContent='⏸ Rodando');
+    (function tick(){if(phase>=3){stopPlay();return;}next();playTimer=setTimeout(tick,1700);})();}
+  function build(){const host=document.getElementById(HID);if(!host||built)return;draw();hl();built=true;
+    document.getElementById('btnProjPlay').onclick=()=>{if(playTimer)stopPlay();else{if(phase>=3)jump(0);play();}};
+    document.getElementById('btnProjNext').onclick=()=>{stopPlay();next();};
+    document.getElementById('btnProjPrev').onclick=()=>{stopPlay();prev();};
+    document.getElementById('btnProjRei').onclick=()=>{stopPlay();jump(0);};
+    document.querySelectorAll('#projChips .phase-step').forEach(c=>c.style.cursor='pointer',c=>{});
+    document.querySelectorAll('#projChips .phase-step').forEach(c=>{c.style.cursor='pointer';c.onclick=()=>{stopPlay();jump(+c.getAttribute('data-ph'));};});}
+  regScene(ID,{build:build,resume:()=>{jump(0);},pause:()=>{stopPlay();}});
+})();
+
+/* ----------------- FRF MODO A MODO (superposição animada) ----------------- */
+(function(){
+  const ID='slide-modal-anim', HID='chModal';
+  const MO=[{w:1.0,xi:0.025,phi:1.0,c:'#1e8449'},{w:2.5,xi:0.03,phi:0.75,c:'#f39c12'},{w:4.2,xi:0.04,phi:0.55,c:'#8e44ad'}];
+  const SC=0.25,ZMAX=6,nx=190,rs=[];for(let i=0;i<nx;i++)rs.push(0.3+(5.2-0.3)*i/(nx-1));
+  function term(r,j){const m=MO[j];return cdiv({re:m.phi*m.phi,im:0},{re:m.w*m.w-r*r,im:2*m.xi*r*m.w});}
+  function Hsum(r,upto){let s={re:0,im:0};for(let j=0;j<=upto;j++)s=cadd(s,term(r,j));return cabs(s)*SC;}
+  const clip=y=>Math.min(y,ZMAX+0.2);
+  let phase=0,built=false,playTimer=null;
+  function layout(){return Object.assign({},BASE,{title:{text:'|H₁,₁(Ω)|  (3 modos)',font:{size:12}},
+    xaxis:{title:'Ω (normalizada)',range:[0.3,5.2]},yaxis:{range:[0,ZMAX],title:''},showlegend:false,margin:{l:40,r:10,t:26,b:38}});}
+  function traces(){const up=Math.min(phase,2);const T=[];
+    for(let j=0;j<=up;j++){T.push({x:rs,y:rs.map(r=>clip(cabs(term(r,j))*SC)),mode:'lines',line:{color:MO[j].c,width:1.3,dash:'dot'},hoverinfo:'skip'});}
+    T.push({x:rs,y:rs.map(r=>clip(Hsum(r,up))),mode:'lines',line:{color:'#004a8e',width:3.4},hoverinfo:'skip'});
+    return T;}
+  function draw(){const h=document.getElementById(HID);if(h)Plotly.react(h,traces(),layout(),PCFG);}
+  const NOTES=['<b>Modo 1:</b> um único pico em Ω₁, como um 1 GL.',
+    '<b>+ Modo 2:</b> surge um 2º pico em Ω₂; perto dele o modo 1 já quase sumiu.',
+    '<b>+ Modo 3:</b> o 3º pico completa a FRF. Cada termo domina perto do seu Ω_j.',
+    '<b>FRF medida:</b> é exatamente esta soma. Fora dos picos, os modos vizinhos ainda contribuem um pouco (acoplamento residual).'];
+  function hl(){const up=Math.min(phase,2);
+    document.querySelectorAll('#'+ID+' .phase-step').forEach(c=>c.setAttribute('data-on',c.getAttribute('data-ph')==phase?'1':'0'));
+    document.querySelectorAll('#modalTab tr[data-ph]').forEach(tr=>tr.classList.toggle('best',+tr.getAttribute('data-ph')<=up));
+    const n=document.getElementById('modalNote');if(n)n.innerHTML=NOTES[phase];
+    const cp=document.getElementById('capModal');if(cp)cp.textContent='Fase '+(phase+1)+' de 4';}
+  function go(p){phase=Math.max(0,Math.min(3,p));draw();hl();}
+  function stopPlay(){if(playTimer){clearTimeout(playTimer);playTimer=null;}const b=document.getElementById('btnModalPlay');b&&(b.textContent='▶ Somar modos');}
+  function play(){stopPlay();const b=document.getElementById('btnModalPlay');b&&(b.textContent='⏸ Somando');
+    (function tick(){if(phase>=3){stopPlay();return;}go(phase+1);playTimer=setTimeout(tick,1600);})();}
+  function build(){const h=document.getElementById(HID);if(!h||built)return;draw();hl();built=true;
+    document.getElementById('btnModalPlay').onclick=()=>{if(playTimer)stopPlay();else{if(phase>=3)go(0);play();}};
+    document.getElementById('btnModalNext').onclick=()=>{stopPlay();go(phase+1);};
+    document.getElementById('btnModalPrev').onclick=()=>{stopPlay();go(phase-1);};
+    document.getElementById('btnModalRei').onclick=()=>{stopPlay();go(0);};
+    document.querySelectorAll('#modalChips .phase-step').forEach(c=>{c.style.cursor='pointer';c.onclick=()=>{stopPlay();go(+c.getAttribute('data-ph'));};});}
+  regScene(ID,{build:build,resume:()=>{go(0);},pause:()=>{stopPlay();}});
+})();
+
+/* ----------------- IMPRESSORA 3D: transmissibilidade (exemplo nativo) ----------------- */
+(function(){
+  const ID='slide-impressora', HID='chImp';
+  const xi=0.08;
+  const T=r=>Math.sqrt((1+Math.pow(2*xi*r,2))/(Math.pow(1-r*r,2)+Math.pow(2*xi*r,2)));
+  const rs=[];for(let i=0;i<=240;i++)rs.push(i/240*4);
+  const RIG={r:0.30,c:'#c0392b'}, ELA={r:3.0,c:'#1e8449'};
+  let sel='ela',built=false;
+  function layout(){return Object.assign({},BASE,{title:{text:'Transmissibilidade T(r)   (ξ=0,08)',font:{size:12}},
+    xaxis:{title:'r = Ω/Ωₙ',range:[0,4]},yaxis:{title:'T (transmissibilidade)',range:[0,7]},showlegend:false,margin:{l:48,r:12,t:26,b:40},
+    shapes:[
+      {type:'rect',xref:'x',yref:'paper',x0:Math.SQRT2,x1:4,y0:0,y1:1,fillcolor:'#1e844911',line:{width:0}},
+      {type:'line',xref:'x',yref:'paper',x0:Math.SQRT2,x1:Math.SQRT2,y0:0,y1:1,line:{color:'#1e8449',width:1.3,dash:'dash'}},
+      {type:'line',xref:'paper',yref:'y',x0:0,x1:1,y0:1,y1:1,line:{color:'#9aa7b4',width:1,dash:'dot'}}
+    ],
+    annotations:[
+      {x:Math.SQRT2,y:6.7,text:'√2·Ωₙ',showarrow:false,font:{size:9,color:'#1e8449'},xanchor:'left'},
+      {x:3.2,y:0.72,text:'isola (T<1)',showarrow:false,font:{size:10,color:'#1e8449'}},
+      {x:1.0,y:6.55,text:'ressonância (amplifica)',showarrow:false,font:{size:9,color:'#c0392b'},xanchor:'center'}
+    ]});}
+  function traces(){
+    const curve={x:rs,y:rs.map(T),mode:'lines',line:{color:'#004a8e',width:3},hoverinfo:'skip'};
+    const mk=(P,on,name)=>({x:[P.r],y:[T(P.r)],mode:'markers+text',text:[' '+name],textposition:'top center',textfont:{size:on?12:10,color:P.c},marker:{color:P.c,size:on?16:9,line:{color:'#2d2d2d',width:on?2:1}},hoverinfo:'skip'});
+    return [curve, mk(RIG,sel==='rig','pé rígido'), mk(ELA,sel==='ela','pé elastomérico')];
+  }
+  function draw(){const h=document.getElementById(HID);if(h)Plotly.react(h,traces(),layout(),PCFG);}
+  function readout(){const rig=sel==='rig';const P=rig?RIG:ELA;const t=T(P.r);const iso=Math.round((1-t)*100);
+    const el=document.getElementById('impRead');
+    if(el)el.innerHTML=rig
+      ? '<b style="color:#c0392b">Pé rígido</b> (k alto → Ωₙ alto → r≈0,30): T≈'+t.toFixed(2)+' → <b>transmite quase tudo</b>, quase não isola.'
+      : '<b style="color:#1e8449">Pé elastomérico</b> (k baixo → Ωₙ baixo → r≈3,0): T≈'+t.toFixed(2)+' → <b>isola ~'+iso+'%</b> da vibração.';
+    const br=document.getElementById('btnImpR'),be=document.getElementById('btnImpE');
+    br&&br.classList.toggle('go',rig);be&&be.classList.toggle('go',!rig);}
+  function pick(s){sel=s;draw();readout();}
+  function build(){const h=document.getElementById(HID);if(!h||built)return;draw();readout();built=true;
+    document.getElementById('btnImpR').onclick=()=>pick('rig');
+    document.getElementById('btnImpE').onclick=()=>pick('ela');}
+  regScene(ID,{build:build,resume:()=>{},pause:()=>{}});
+})();
+
+/* ---- construir/retomar a cena da página atual; pausar as demais ---- */
+function syncScenes(cur){
+  for(const id in SCENES3D){const s=SCENES3D[id];const on=cur&&cur.id===id;
+    if(on){try{s.build&&s.build();}catch(e){}setTimeout(()=>{try{window.dispatchEvent(new Event('resize'));s.resume&&s.resume();}catch(e){}},80);}
+    else{try{s.pause&&s.pause();}catch(e){}}}
+}
+Reveal.on('ready',e=>syncScenes(e.currentSlide));
+Reveal.on('slidechanged',e=>{setTimeout(()=>window.dispatchEvent(new Event('resize')),60);syncScenes(e.currentSlide);});
 </script>
 </body>
 </html>
