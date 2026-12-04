@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aula 7 · LAVIBS-ND · Projeto ótimo de neutralizadores</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/css/print/pdf.css" media="print">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root{--azul:#004a8e;--escuro:#00305c;--claro:#eaf3fb;--verde:#1e8449;--ouro:#f39c12;--vermelho:#c0392b;--cinza:#526274;--roxo:#6c3483}
+    .reveal{font-family:Arial,Helvetica,sans-serif;color:#263548}
+    .reveal .slides>section{padding:0 18px 6px;top:0!important;text-align:left;box-sizing:border-box}
+    .reveal .slides>section>:first-child{margin-top:0!important}
+    .reveal h1,.reveal h2{color:var(--azul);font-weight:800;text-transform:uppercase}
+    .reveal h1{font-size:1.85em;margin:0 0 6px}
+    .reveal h2{font-size:1.15em;border-bottom:3px solid var(--azul);display:inline-block;padding-bottom:4px;margin:0 0 6px}
+    .reveal h3{color:var(--escuro);font-size:.8em;margin:7px 0 4px}
+    .reveal p{margin:6px 0}.reveal li{margin:4px 0}
+    .compact{font-size:.76em}.tiny{font-size:.64em}.center{text-align:center!important}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+    .cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+    .card{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:10px 13px;box-shadow:0 3px 10px #20385014}
+    .card h3{margin-top:0}
+    /* mini-ilustrações animadas (cards de classificação) */
+    .mini{width:100%;height:54px;display:block;margin:4px 0 6px;color:var(--cinza)}
+    .mini *{transform-box:fill-box;transform-origin:center}
+    @keyframes miniBob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+    @keyframes miniPulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+    @keyframes miniSlide{0%,100%{transform:translateX(0)}50%{transform:translateX(11px)}}
+    .reveal .mini .bob{animation:miniBob 1.7s ease-in-out infinite}
+    .reveal .mini .sig{animation:miniPulse 1.1s ease-in-out infinite}
+    .reveal .mini .piston{animation:miniSlide 1.9s ease-in-out infinite}
+    @media(prefers-reduced-motion:reduce){.reveal .mini *{animation:none!important}}
+    .box{background:var(--claro);border-left:6px solid var(--azul);padding:9px 13px;border-radius:5px;margin:7px 0}
+    .tip{background:#fff8e8;border-left-color:var(--ouro)}.ok{background:#eef8f1;border-left-color:var(--verde)}
+    .warn{background:#fdf1ef;border-left-color:var(--vermelho)}.ana{background:#f4ecf7;border-left-color:var(--roxo)}
+    .ana b{color:var(--roxo)}
+    .formula{background:#f5f8fc;border:1px solid #dce5ee;border-radius:8px;padding:8px 12px;margin:7px 0;text-align:center}
+    .steps{counter-reset:passo;list-style:none;padding:0!important}
+    .steps li{counter-increment:passo;background:#f8fafc;border-left:4px solid #9fbedd;padding:5px 10px;margin:5px 0}
+    .steps li:before{content:counter(passo) ". ";font-weight:bold;color:var(--azul)}
+    table{width:100%;border-collapse:collapse;font-size:.66em;margin-top:7px}
+    th{background:var(--azul);color:#fff}th,td{border:1px solid #d8e0e8;padding:5px 7px;vertical-align:top}
+    tr:nth-child(even) td{background:#f5f8fb}
+    .tag{display:inline-block;background:#e5f0fa;color:var(--escuro);border-radius:12px;padding:3px 10px;font-size:.7em;font-weight:bold;margin:2px}
+    .divider{background:var(--azul)!important;color:#fff;text-align:center!important;padding-top:150px!important}
+    .divider h1{color:#fff!important}.divider p{font-size:1.02em}.divider .tag{background:#ffffff26;color:#fff}
+    .divider .num{font-size:3.2em;font-weight:900;opacity:.25;line-height:1}
+    .equation-key td:first-child{font-weight:bold;color:var(--azul);white-space:nowrap}
+    .muted{color:#68788a}.accent{color:var(--azul);font-weight:bold}
+    .flow{display:flex;align-items:stretch;justify-content:center;gap:7px;margin:12px 0;flex-wrap:wrap}
+    .flow .node{flex:1;min-width:90px;background:#f3f7fb;border:2px solid #b9cee2;border-radius:8px;padding:8px;text-align:center;font-size:.86em}
+    .flow .arrow{align-self:center;color:var(--azul);font-weight:bold;font-size:1.2em}
+    .speaker{font-size:.55em;color:#6b7888;border-top:1px dashed #ccd6df;margin-top:9px;padding-top:5px}
+    .reveal .slide-number{background:var(--azul);color:#fff;padding:4px 9px;border-radius:4px}
+    .topbar{position:fixed;right:15px;top:12px;z-index:30}
+    .topbar button{background:var(--azul);color:white;border:0;border-radius:6px;padding:7px 12px;font-weight:bold;cursor:pointer}
+    .lab{display:grid;grid-template-columns:1.05fr 1fr;gap:13px;align-items:start}
+    .stage{border:1px solid #cfdae5;border-radius:10px;background:#eef5fb;box-shadow:0 3px 12px #20385018;overflow:hidden}
+    .chart-host{border:1px solid #cfdae5;border-radius:10px;overflow:hidden;background:#fff;height:290px}
+    canvas.anim{display:block;width:100%}
+    .controls{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0;align-items:center}
+    .controls button{border:1px solid #aec4d8;background:#fff;color:var(--escuro);border-radius:6px;padding:5px 9px;font-weight:bold;cursor:pointer;font-size:.74em}
+    .controls button:hover{background:#e9f3fb}.controls button.go{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .controls label{font-size:.63em;color:#556779;display:flex;flex-direction:column;gap:2px;min-width:112px}
+    .controls select{border:1px solid #aec4d8;border-radius:6px;padding:4px;font-size:.9em}
+    .controls input[type=range]{accent-color:var(--azul);width:100%}
+    .controls .val{font-weight:bold;color:var(--azul)}
+    .readout{font-size:.63em;background:#f5f8fb;border-radius:7px;padding:7px 9px;min-height:36px;margin-top:5px}
+    .legend{display:flex;gap:11px;flex-wrap:wrap;font-size:.58em;margin:3px 0}
+    .dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+    .imgcard{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:5px;box-shadow:0 3px 10px #20385014}
+    .imgcard img{width:100%;border-radius:6px;display:block}
+    .imgcap{font-size:.58em;color:#6b7888;text-align:center;margin-top:3px}
+    .reveal section img{margin:0}
+    .big{font-size:1.12em}
+    /* ---- cenas 3D conceituais + animações por fases ---- */
+    .scene3d-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 5px}
+    .sbtn{border:1px solid #aec4d8;background:#fff;color:var(--escuro);border-radius:6px;padding:4px 9px;font-weight:700;cursor:pointer;font-size:.62em;line-height:1.2}
+    .sbtn:hover{background:#e9f3fb}
+    .sbtn.go{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .sbtn.on{background:var(--ouro);color:#3a2a00;border-color:var(--ouro)}
+    .sbtn[data-active="1"]{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .scene3d-bar select{border:1px solid #aec4d8;border-radius:6px;padding:3px 5px;font-size:.62em;font-weight:700;color:var(--escuro)}
+    .scene-host{border:1px solid #cfdae5;border-radius:10px;overflow:hidden;background:#fbfdff}
+    .scene-cap{font-size:.62em;color:#5a6a7c;margin:4px 0 0}
+    .scene-cap b{color:var(--azul)}
+    .scene-tag{font-size:.6em;font-weight:800;color:#48566b;margin-left:6px}
+    /* fases (resoluções passo a passo) */
+    .phase-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:3px 0}
+    .phase-step{border:1px solid #c3d2e2;background:#fff;color:#51607180;border-radius:20px;padding:3px 11px;font-size:.6em;font-weight:800;color:#51607f}
+    .phase-step[data-on="1"]{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .live-tab{width:100%;border-collapse:collapse;font-size:.56em}
+    .live-tab th{background:var(--azul);color:#fff;padding:3px 5px;font-weight:700}
+    .live-tab td{border:1px solid #dbe3ec;padding:2px 5px;text-align:center}
+    .live-tab td.hl{background:#fff6d9;font-weight:800}
+    .live-tab tr.best td{background:#e8f6ee}
+    .live-tab tr.pick td{color:var(--vermelho);font-weight:800}
+    @media print{.topbar{display:none}.speaker{display:block}}
+  </style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<style id="l7css">
+.l7wrap{position:relative;width:100%;max-width:1030px;margin:2px auto 0}
+.l7wrap>img{width:100%;display:block;border:1px solid #cfdae5;border-radius:8px;box-shadow:0 3px 12px #20385018}
+.l7 .mk{position:absolute;border:3px solid #c0392b;border-radius:5px;background:#c0392b14;z-index:2}
+.l7 .bd{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#c0392b;color:#fff;font-weight:800;font-size:.55em;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 2px 5px #0006}
+.l7 .lb{position:absolute;background:#ffffffee;border:2px solid #004a8e;border-radius:7px;padding:4px 9px;font-size:.56em;font-weight:bold;color:#00305c;z-index:3;box-shadow:0 2px 8px #20385026;line-height:1.22}
+.l7 .lb .n{display:inline-block;background:#c0392b;color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;font-size:.85em;margin-right:5px}
+.l7 .lb b{color:#c0392b}
+.l7 h2 .ps{color:#c0392b}
+</style>
+
+<section class="compact" id="l7-intro">
+  <span class="tag">Laboratório 7 · ferramenta LAVIBS-ND</span>
+  <h2 style="margin:4px 0 6px">Projetar o neutralizador, na prática</h2>
+  <p class="tiny" style="margin:0 0 10px">Software do GVIBS/UFPR. Dos parâmetros modais à FRF controlada, em cinco passos. Projeto real: uma linha de transmissão.</p>
+  <div class="flow tiny" style="gap:7px">
+    <div class="node fragment" data-fragment-index="1"><b>1 · Estrutura</b><br><span class="muted">modos</span></div><span class="arrow fragment" data-fragment-index="2">→</span>
+    <div class="node fragment" data-fragment-index="2"><b>2 · Neutralizador</b><br><span class="muted">dispositivo</span></div><span class="arrow fragment" data-fragment-index="3">→</span>
+    <div class="node fragment" data-fragment-index="3"><b>3 · Otimização</b><br><span class="muted">AG</span></div><span class="arrow fragment" data-fragment-index="4">→</span>
+    <div class="node fragment" data-fragment-index="4"><b>4 · Material</b><br><span class="muted">borracha</span></div><span class="arrow fragment" data-fragment-index="5">→</span>
+    <div class="node fragment" data-fragment-index="5"><b>5 · Resultado</b><br><span class="muted">FRF</span></div>
+  </div>
+  <div class="box ana tiny fragment" data-fragment-index="6" style="margin-top:12px"><b>A ideia:</b> um único neutralizador viscoelástico, bem sintonizado, derruba vários picos de ressonância de uma vez, sem energia externa.</div>
+</section>
+
+<section class="compact l7" id="l7-modal">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 1</span> · a estrutura e seus modos</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/modal.png" alt="LAVIBS-ND Structure data">
+    <div class="mk fragment" data-fragment-index="1" style="left:20.5%;top:36%;width:12%;height:7%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:20.5%;top:39.5%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:17%"><span class="n">1</span><b>3019 GDL</b>: tamanho do modelo de elementos finitos</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:20.5%;top:43.5%;width:12%;height:7%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:20.5%;top:47%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:35%"><span class="n">2</span><b>26 modos</b>: só esses importam, o projeto é feito no modal</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:44%;top:26.5%;width:13%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:44%;top:29.5%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:54%"><span class="n">3</span><b>massa primária 50 kg</b>: base da razão de massas</div>
+    <div class="mk fragment" data-fragment-index="4" style="left:1.5%;top:55%;width:27%;height:7%"></div>
+    <div class="bd fragment" data-fragment-index="4" style="left:1.5%;top:58.5%">4</div>
+    <div class="lb fragment" data-fragment-index="4" style="left:63%;top:72%"><span class="n">4</span><b>objetivo</b>: minimizar a resposta num ponto (nó 75)</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-neutr">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 2</span> · o neutralizador</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/neutralizer.png" alt="LAVIBS-ND Neutralizer data">
+    <div class="mk fragment" data-fragment-index="1" style="left:3.5%;top:14%;width:34%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:3.5%;top:17%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:16%"><span class="n">1</span><b>absorvedor viscoelástico</b>: o neutralizador (massa + borracha)</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:10.5%;top:38.5%;width:8%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:10.5%;top:41.5%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:38%"><span class="n">2</span><b>posição nodal 75</b>: onde o dispositivo é acoplado</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:28.5%;top:38.5%;width:26%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:28.5%;top:41.5%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:60%"><span class="n">3</span><b>sintonia 10–80 Hz</b>: a frequência que a otimização vai buscar</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-calc">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 3</span> · otimização por algoritmo genético</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/calc.png" alt="LAVIBS-ND Calculation parameters">
+    <div class="mk fragment" data-fragment-index="1" style="left:1.5%;top:17%;width:23%;height:6%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:1.5%;top:20%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:62%;top:15%"><span class="n">1</span><b>algoritmos genéticos</b>: a técnica de otimização</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:1.5%;top:47%;width:30%;height:18%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:1.5%;top:46%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:62%;top:33%"><span class="n">2</span><b>40 indivíduos, 20 gerações</b>: a busca</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:1.5%;top:70%;width:30%;height:10%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:1.5%;top:69%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:62%;top:51%"><span class="n">3</span><b>banda 20–40 Hz</b>: onde reduzir a vibração</div>
+    <div class="mk fragment" data-fragment-index="4" style="left:34%;top:53%;width:23%;height:20%"></div>
+    <div class="bd fragment" data-fragment-index="4" style="left:34%;top:52%">4</div>
+    <div class="lb fragment" data-fragment-index="4" style="left:62%;top:69%"><span class="n">4</span><b>modos 6 a 14</b>: controlados de uma vez (razão 0,1)</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-mat">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 4</span> · o material viscoelástico</h2>
+  <div class="l7wrap" style="max-width:940px">
+    <img src="figuras/aula7/nomogram.png" alt="LAVIBS-ND nomograma">
+    <div class="mk fragment" data-fragment-index="1" style="left:30%;top:28%;width:28%;height:14%"></div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:16%"><span class="n">1</span>curva <b>vermelha</b>: módulo $G$ (rigidez) cresce com a frequência</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:24%;top:56%;width:34%;height:16%"></div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:40%"><span class="n">2</span>curva <b>azul</b>: fator de perda $\eta$ (amortecimento), tem um pico</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:66%"><span class="n">3</span>testados <b>Neoprene</b> e <b>Borracha Butílica</b>, a 303 K</div>
+  </div>
+</section>
+
+<section class="compact l7" id="l7-res">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 5</span> · o resultado: picos achatados</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/result_butyl.png" alt="LAVIBS-ND resultado">
+    <div class="mk fragment" data-fragment-index="1" style="left:19%;top:20%;width:6%;height:33%"></div>
+    <div class="lb fragment" data-fragment-index="1" style="left:60%;top:20%"><span class="n">1</span><b>vermelho</b>: sistema primário, picos de ressonância altos</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:9%;top:44%;width:33%;height:12%"></div>
+    <div class="lb fragment" data-fragment-index="2" style="left:60%;top:42%"><span class="n">2</span><b>azul</b>: com o neutralizador, os picos caem na banda</div>
+    <div class="box ok tiny fragment" data-fragment-index="3" style="position:absolute;left:58%;top:66%;width:40%;margin:0"><b>1 dispositivo → vários modos.</b> Material e temperatura mudam o amortecimento, logo a atenuação.</div>
+  </div>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({hash:true,center:false,transition:'fade',slideNumber:'c/t',width:1130,height:800,margin:.015});
+  function renderMath(){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}
+  renderMath();
+</script>
+</body>
+</html>

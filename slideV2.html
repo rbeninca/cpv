@@ -109,18 +109,56 @@
 <div class="topbar"><button id="pdf">📄 Gerar PDF</button></div>
 <div class="reveal"><div class="slides">
 
-<section class="center">
-  <h1>Controle Passivo de Vibrações</h1>
-  <p class="big" style="margin-top:4px">A disciplina inteira: <b>do sinal ao neutralizador dinâmico ótimo</b></p>
-  <p style="margin-top:22px">
-    <span class="tag">UFPR · PPGEM · DEMEC</span>
-    <span class="tag">Apresentação Final</span>
-    <span class="tag">Conteúdo da unidade</span>
-  </p>
-  <div style="margin-top:24px;font-size:.82em"><b>Alunos:</b><br>Mariana Ortiz<br>Romulo de Aguiar Beninca</div>
-  <p class="muted" style="font-size:.74em;margin-top:4px"><b>Professor:</b> Prof. Dr. Carlos Alberto Bavastri</p>
-  <p class="muted" style="font-size:.64em;margin-top:16px">Baseada nos slides e na sequência de aulas da disciplina · notação do professor · use ← → · os gráficos reagem aos controles.</p>
+<section class="center" id="cover">
+  <style>
+    #cover{min-height:770px;position:relative}
+    #cover .wavebg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+    #cover .wavebg svg{width:100%;height:100%;display:block}
+    #cover .cover-content{position:relative;z-index:1}
+  </style>
+  <div class="wavebg" aria-hidden="true">
+    <svg viewBox="0 0 1130 800" preserveAspectRatio="xMidYMid slice">
+      <g class="wbob">
+        <animateTransform attributeName="transform" type="translate" values="0 7;0 -7;0 7" keyTimes="0;0.5;1" dur="8s" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" repeatCount="indefinite"/>
+        <g id="cover-waves">
+          <animateTransform attributeName="transform" type="translate" from="0 0" to="-560 0" dur="22s" repeatCount="indefinite"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="cover-content">
+    <h1>Controle Passivo de Vibrações</h1>
+    <p class="big" style="margin-top:4px"><b>Neutralizadores</b></p>
+    <p style="margin-top:22px">
+      <span class="tag">UFPR · PPGEM · DEMEC</span>
+    </p>
+    <div style="margin-top:24px;font-size:.82em"><b>Alunos:</b><br>Mariana Ortiz<br>Romulo de Aguiar Beninca</div>
+    <p class="muted" style="font-size:.74em;margin-top:4px"><b>Professor:</b> Prof. Dr. Carlos Alberto Bavastri</p>
+  </div>
 </section>
+<script>
+(function(){
+  var g=document.getElementById('cover-waves'); if(!g) return;
+  var SVGNS='http://www.w3.org/2000/svg';
+  var x0=-620,x1=1760,step=10,wl=560,layers=7,baseY=250,spacing=38,amp=54;
+  var c0=[70,116,178],c1=[214,228,244];
+  function L(a,b,t){return Math.round(a+(b-a)*t);}
+  for(var i=0;i<layers;i++){
+    var t=layers>1?i/(layers-1):0,y=baseY+i*spacing,ph=i*0.52,d='';
+    for(var x=x0;x<=x1;x+=step){
+      var yy=y+amp*Math.sin((x/wl)*2*Math.PI+ph);
+      d+=(x===x0?'M':'L')+x.toFixed(1)+' '+yy.toFixed(1)+' ';
+    }
+    var p=document.createElementNS(SVGNS,'path');
+    p.setAttribute('d',d.trim());
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','rgb('+L(c0[0],c1[0],t)+','+L(c0[1],c1[1],t)+','+L(c0[2],c1[2],t)+')');
+    p.setAttribute('stroke-width','2.2');
+    p.setAttribute('stroke-linecap','round');
+    g.appendChild(p);
+  }
+})();
+</script>
 
 <section class="compact" id="slide-def">
   <style>
