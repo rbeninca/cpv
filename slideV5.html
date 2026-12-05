@@ -877,6 +877,25 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
   <div class="box ana tiny fragment" data-fragment-index="6" style="margin-top:12px"><b>Princípio:</b> um único neutralizador viscoelástico, adequadamente sintonizado, atenua vários picos de ressonância simultaneamente, sem energia externa.</div>
 </section>
 
+<section class="compact l7" id="l7-init">
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 0</span> · inicialização (aba Inicialization)</h2>
+  <div class="l7wrap">
+    <img src="figuras/aula7/init.png" alt="LAVIBS-ND aba Inicialization">
+    <div class="mk fragment" data-fragment-index="1" style="left:3.5%;top:34.5%;width:44%;height:5.5%"></div>
+    <div class="bd fragment" data-fragment-index="1" style="left:3.5%;top:37%">1</div>
+    <div class="lb fragment" data-fragment-index="1" style="left:63%;top:13%"><span class="n">1</span><b>arquivo de entrada (.ent)</b>: geometria, nós e dados do projeto</div>
+    <div class="mk fragment" data-fragment-index="2" style="left:3.5%;top:42.5%;width:44%;height:5.5%"></div>
+    <div class="bd fragment" data-fragment-index="2" style="left:3.5%;top:45%">2</div>
+    <div class="lb fragment" data-fragment-index="2" style="left:63%;top:31%"><span class="n">2</span><b>parâmetros modais do ANSYS (.eig/.rst)</b>: as frequências e formas modais entram aqui</div>
+    <div class="mk fragment" data-fragment-index="3" style="left:24%;top:55%;width:52%;height:6.5%"></div>
+    <div class="bd fragment" data-fragment-index="3" style="left:24%;top:58%">3</div>
+    <div class="lb fragment" data-fragment-index="3" style="left:63%;top:51%"><span class="n">3</span><b>projeto do neutralizador</b>: otimiza os parâmetros informando a posição do NDV</div>
+    <div class="mk fragment" data-fragment-index="4" style="left:3.5%;top:66%;width:50%;height:6.5%"></div>
+    <div class="bd fragment" data-fragment-index="4" style="left:3.5%;top:69%">4</div>
+    <div class="lb fragment" data-fragment-index="4" style="left:63%;top:70%"><span class="n">4</span><b>execução</b>: otimização do neutralizador + cálculo da FRF</div>
+  </div>
+</section>
+
 <section class="compact l7" id="l7-modal">
   <h2 style="margin:2px 0 4px"><span class="ps">Passo 1</span> · a estrutura e seus modos</h2>
   <div class="l7wrap">
@@ -986,9 +1005,8 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 
 <section class="center divider" style="padding-top:170px!important">
   <h1>Obrigado!</h1>
-  <p>Perguntas?</p>
   <p style="margin-top:16px"><span class="tag">Controle Passivo de Vibrações</span><span class="tag">PPGEM · DEMEC · UFPR</span></p>
-  <p class="muted" style="font-size:.8em;margin-top:12px">Mariana Ortiz · Romulo de Aguiar Beninca · Prof. Dr. Carlos Alberto Bavastri</p>
+  <p class="muted" style="font-size:.8em;margin-top:12px;line-height:1.6">Mariana Ortiz<br>Romulo de Aguiar Beninca<br>Prof. Dr. Carlos Alberto Bavastri</p>
 </section>
 
 </div></div>
@@ -1315,29 +1333,32 @@ function orbitEye(ang,dist,zbase,amp){
   // rotulo de cada modo (texto exibido na legenda abaixo da cena)
   const LBL={'1':'1ª flexão','2':'1ª torção','3':'2ª flexão','4':'2ª torção','5':'3ª flexão','6':'flexão na largura'};
 
-  let mode='1',ph=0,playing=true,raf=null,last=0,built=false;
+  let mode='1',ph=Math.PI/2,playing=true,raf=null,last=0,built=false,maxSH=1;
 
+  /* [NORMALIZACAO] maximo de |forma modal| no modo atual (fixo por modo); escala a cor para 0..1 */
+  function computeMaxSH(){let mx=1e-9;for(let j=0;j<ny;j++){const e=ys[j]/b;for(let i=0;i<nx;i++){const v=Math.abs(SH[mode](xs[i]/a,e));if(v>mx)mx=v;}}return mx;}
   /* [GEOMETRIA ANIMADA] z = amplitude * forma_modal(xi,eta) * sin(fase)  --> o harmonico (modo x sin(wt)) */
   function Zmat(s){const Z=[];for(let j=0;j<ny;j++){const row=[];const e=ys[j]/b;for(let i=0;i<nx;i++){row.push(A*SH[mode](xs[i]/a,e)*s);}Z.push(row);}return Z;}
-  /* [COR] = |forma_modal| normalizada 0..1 (escala ANSYS: 0 azul -> max vermelho); fixa durante a oscilacao */
-  function Cmat(){let mx=1e-9;const C=[];for(let j=0;j<ny;j++){const row=[];const e=ys[j]/b;for(let i=0;i<nx;i++){const v=Math.abs(SH[mode](xs[i]/a,e));row.push(v);if(v>mx)mx=v;}C.push(row);}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)C[j][i]/=mx;return C;}
+  /* [COR] = |deslocamento instantaneo| / max  (escala ANSYS: 0 azul -> max vermelho);
+     PULSA com a onda: s = sin(fase); placa reta (s~0) => tudo azul; pico (|s|~1) => gradiente completo */
+  function Cmat(s){const as=Math.abs(s);const C=[];for(let j=0;j<ny;j++){const row=[];const e=ys[j]/b;for(let i=0;i<nx;i++){row.push(Math.abs(SH[mode](xs[i]/a,e))*as/maxSH);}C.push(row);}return C;}
   function layout(){return{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',showlegend:false,
     scene:{xaxis:{title:'comprimento',range:[0,a],showbackground:true,backgroundcolor:'#f6fafe',gridcolor:'#dde5ee',tickfont:{size:8}},
       yaxis:{title:'largura',range:[0,b],showbackground:true,backgroundcolor:'#f6fafe',gridcolor:'#dde5ee',tickfont:{size:8}},
       zaxis:{title:'',range:[-0.72,0.72],gridcolor:'#dde5ee',tickfont:{size:8}},
       camera:{eye:{x:1.6,y:-0.78,z:1.05}},aspectmode:'manual',aspectratio:{x:1.5,y:1.0,z:0.5}}};}
   function build(){const host=document.getElementById(HID);if(!host||built)return;
+    maxSH=computeMaxSH();const s0=Math.sin(ph);
     Plotly.newPlot(host,[
-      {type:'surface',x:xs,y:ys,z:Zmat(0),surfacecolor:Cmat(),colorscale:SURF_ANSYS,cmin:0,cmax:1,showscale:false,opacity:0.97,
+      {type:'surface',x:xs,y:ys,z:Zmat(s0),surfacecolor:Cmat(s0),colorscale:SURF_ANSYS,cmin:0,cmax:1,showscale:false,opacity:0.97,
        contours:{z:{show:true,usecolormap:false,color:'#33465a',width:1,start:-A,end:A,size:A/4}},lighting:{ambient:.72,diffuse:.55},hoverinfo:'skip'},
       {type:'mesh3d',x:[0,0,0,0],y:[0,b,b,0],z:[-0.12,-0.12,0.12,0.12],i:[0,0],j:[1,2],k:[2,3],color:'#6a7686',opacity:0.4,flatshading:true,hoverinfo:'skip'}
     ],layout(),{displayModeBar:false,responsive:true});
     built=true;cap();
   }
   function cap(){const el=document.getElementById('capPl6');if(!el)return;el.innerHTML='Placa engastada em uma extremidade, excitada no <b>modo '+mode+'</b> ('+LBL[mode]+').';}
-  function recolor(){const host=document.getElementById(HID);if(!host||!built)return;Plotly.restyle(host,{surfacecolor:[Cmat()]},[0]);}
-  function setMode(m){m=String(m);if(!SH[m])return;mode=m;document.querySelectorAll('#'+ID+' [data-mode6]').forEach(b=>b.removeAttribute('data-active'));const ab=document.querySelector('#'+ID+' [data-mode6="'+m+'"]');ab&&ab.setAttribute('data-active','1');cap();recolor();draw();}
-  function draw(){const host=document.getElementById(HID);if(!host||!built)return;Plotly.restyle(host,{z:[Zmat(Math.sin(ph))]},[0]);}
+  function setMode(m){m=String(m);if(!SH[m])return;mode=m;maxSH=computeMaxSH();document.querySelectorAll('#'+ID+' [data-mode6]').forEach(b=>b.removeAttribute('data-active'));const ab=document.querySelector('#'+ID+' [data-mode6="'+m+'"]');ab&&ab.setAttribute('data-active','1');cap();draw();}
+  function draw(){const host=document.getElementById(HID);if(!host||!built)return;const s=Math.sin(ph);Plotly.restyle(host,{z:[Zmat(s)],surfacecolor:[Cmat(s)]},[0]);}
   function step(ts){raf=null;if(!playing)return;const dt=Math.min(0.06,(ts-last)/1000);last=ts;ph+=dt*PARAMS.velocidade;draw();raf=requestAnimationFrame(step);}
   function run(){if(raf)return;last=performance.now();raf=requestAnimationFrame(step);}
   function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
