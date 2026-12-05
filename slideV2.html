@@ -17,6 +17,7 @@
     .reveal .slides>section{padding:0 18px 6px;top:0!important;text-align:left;box-sizing:border-box}
     .reveal .slides>section>:first-child{margin-top:0!important}
     .reveal h1,.reveal h2{color:var(--azul);font-weight:800;text-transform:uppercase}
+    .reveal .katex{text-transform:none}
     .reveal h1{font-size:1.85em;margin:0 0 6px}
     .reveal h2{font-size:1.15em;border-bottom:3px solid var(--azul);display:inline-block;padding-bottom:4px;margin:0 0 6px}
     .reveal h3{color:var(--escuro);font-size:.8em;margin:7px 0 4px}
@@ -475,22 +476,85 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 </section>
 
-<section class="compact">
+<section class="compact" id="slide-sinais"><style>
+#slide-sinais h2{margin:0 0 3px}
+#slide-sinais .intro{font-size:.5em;color:#334b63;margin:2px 0 9px;line-height:1.3}
+#slide-sinais .sg-grid{display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start}
+#slide-sinais .sg-grid>*{min-width:0}
+#slide-sinais .sg-col{border:1px solid #dce5ee;border-radius:12px;padding:9px 12px 10px;background:#fff;box-shadow:0 3px 10px #2038500f}
+#slide-sinais .sg-det{border-top:4px solid #004a8e}
+#slide-sinais .sg-ale{border-top:4px solid #6c3483}
+#slide-sinais .sg-h{font-size:.56em;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin:0 0 3px}
+#slide-sinais .sg-det .sg-h{color:#004a8e}
+#slide-sinais .sg-ale .sg-h{color:#6c3483}
+#slide-sinais .sg-sub{font-size:.4em;font-weight:bold;color:#718393;text-transform:uppercase;letter-spacing:.4px;margin:6px 0 3px}
+#slide-sinais .sg-waves{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+#slide-sinais .wv{border:1px solid #e4ecf4;border-radius:8px;padding:4px 6px 3px;background:#f8fbfe;min-width:0}
+#slide-sinais .wv.hl{border-color:#e8a000;box-shadow:0 0 0 2px #f6c65b77;background:#fffdf4}
+#slide-sinais .wv canvas{display:block;width:100%;height:78px}
+#slide-sinais .wv .nm{font-size:.42em;font-weight:bold;color:#00305c;margin-top:3px;line-height:1.15}
+#slide-sinais .sg-ale .wv canvas{height:150px}
+#slide-sinais .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#slide-sinais .chip{font-size:.38em;background:#efe6f5;color:#51346b;border-radius:10px;padding:4px 9px;font-weight:bold}
+#slide-sinais .sg-note{font-size:.4em;color:#718393;margin-top:9px}
+#slide-sinais .box.tip{font-size:.5em;margin-top:12px}
+</style>
   <span class="tag">Parte 2 · Sinais</span>
   <h2 style="margin-top:2px">Classificação dos sinais</h2>
-  <p>Antes de controlar, descrevemos a excitação. Parte-se da classificação dos sinais:</p>
-  <div class="flow tiny">
-    <div class="node"><b>Excitação / Resposta</b></div><div class="arrow">→</div>
-    <div class="node"><b>Determinística</b><br>previsível no tempo</div><div class="arrow">ou</div>
-    <div class="node"><b>Aleatória</b><br>só por estatística</div>
+  <p class="intro">Antes de controlar, descrevemos a excitação. Todo sinal cai em um destes tipos:</p>
+  <div class="sg-grid">
+    <div class="sg-col sg-det">
+      <div class="sg-h">Determinística · previsível</div>
+      <div class="sg-sub">Periódica</div>
+      <div class="sg-waves">
+        <div class="wv" id="wv-harm"><canvas data-kind="harm"></canvas><div class="nm">Harmônica · rotor $m_r\Omega^2 e\cos(\Omega t{+}\phi)$</div></div>
+        <div class="wv"><canvas data-kind="periodic"></canvas><div class="nm">Não harmônica</div></div>
+      </div>
+      <div class="sg-sub">Não periódica</div>
+      <div class="sg-waves">
+        <div class="wv"><canvas data-kind="transient"></canvas><div class="nm">Transitória</div></div>
+        <div class="wv"><canvas data-kind="quasi"></canvas><div class="nm">Quase periódica</div></div>
+      </div>
+    </div>
+    <div class="sg-col sg-ale fragment" data-fragment-index="0">
+      <div class="sg-h">Aleatória · só estatística</div>
+      <div class="wv"><canvas data-kind="random"></canvas><div class="nm">Fase $\phi$ imprevisível (atrito nos mancais)</div></div>
+      <div class="chips"><span class="chip">média</span><span class="chip">variância</span><span class="chip">densidade espectral</span><span class="chip">estacionária / não</span><span class="chip">ergódica / não</span></div>
+      <div class="sg-note">Mesmo aleatório, tem componentes espectrais.</div>
+    </div>
   </div>
-  <div class="cols tiny">
-    <div class="card fragment"><h3>Determinística</h3><p>Ex.: rotor com excentricidade $e$ → força centrífuga <b>harmônica</b></p>
-      <div class="formula tiny" style="margin:3px 0">$$f_x(t)=m_r\,\Omega^2 e\cos(\Omega t+\phi)$$</div>
-      <p>Subdivide em periódica (harmônica / não) e não periódica (transitória / quase periódica).</p></div>
-    <div class="card fragment"><h3>Aleatória</h3><p>Atrito nos mancais torna a fase $\phi$ imprevisível: o sinal vira aleatório, descrito por média, variância e densidade espectral.</p><p>Subdivide em estacionária/não e ergódica/não. Mesmo aleatório, <b>tem componentes espectrais</b>.</p></div>
-  </div>
-  <div class="box tip fragment"><b>O harmônico é o tijolo:</b> por Fourier, todo sinal é soma de harmônicos. Resolvido o harmônico, a FRF resolve o resto. A <b>transformada de Fourier</b> leva do tempo à frequência ($F(\Omega)=\int f(t)e^{-i\Omega t}dt$); no computador é a <b>DFT/FFT</b>: cuidado com <i>aliasing</i> acima da dobra $f_d=1/2T$.</div>
+  <div class="box tip fragment" data-fragment-index="1" data-tijolo><b>O harmônico é o tijolo:</b> por Fourier, todo sinal é soma de harmônicos (resolvido o harmônico, a FRF resolve o resto). No computador, DFT/FFT: cuidado com <i>aliasing</i> acima da dobra $f_d=1/2T$.</div>
+  <script>
+  (function(){
+    const root=document.getElementById('slide-sinais');if(!root)return;
+    const TAU=Math.PI*2, N=300, noise=new Float32Array(N);
+    (function(){let v=0;for(let i=0;i<N;i++){v+=(Math.random()-0.5)*0.6;v*=0.9;noise[i]=v;}let mx=1e-6;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(noise[i]));for(let i=0;i<N;i++)noise[i]/=mx;})();
+    const cvs=[...root.querySelectorAll('canvas')];
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    function size(c){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return false;const W=Math.round(w*dpr),H=Math.round(h*dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H;}return true;}
+    function val(k,u,t){
+      if(k==='harm')return Math.sin(u*TAU*2.2 - t*2);
+      if(k==='periodic'){const p=u*TAU*2.0 - t*2;return 0.6*(Math.sin(p)+0.5*Math.sin(2*p)+0.33*Math.sin(3*p));}
+      if(k==='transient'){const c=((t*0.2)%1.4)-0.2;const e=Math.exp(-24*(u-c)*(u-c));return e*Math.sin(u*TAU*5 - t*4);}
+      if(k==='quasi')return 0.55*(Math.sin(u*TAU*2.0 - t*2)+Math.sin(u*TAU*2.83 - t*2.83));
+      if(k==='random'){const f=u*(N-1)+t*20;let i0=Math.floor(f);const fr=f-i0;i0=((i0%N)+N)%N;const i1=(i0+1)%N;return noise[i0]*(1-fr)+noise[i1]*fr;}
+      return 0;
+    }
+    const col={harm:'#0a63b8',periodic:'#0a63b8',transient:'#0a63b8',quasi:'#0a63b8',random:'#6c3483'};
+    function draw(c,t){if(!size(c))return;const ctx=c.getContext('2d');const W=c.clientWidth,H=c.clientHeight;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const y0=H/2,A=H*0.36,k=c.dataset.kind;
+      ctx.strokeStyle='#dbe4ee';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(W,y0);ctx.stroke();
+      ctx.strokeStyle=col[k]||'#0a63b8';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+      for(let i=0;i<=W;i+=2){const y=y0-A*Math.max(-1.05,Math.min(1.05,val(k,i/W,t)));i===0?ctx.moveTo(0,y):ctx.lineTo(i,y);}ctx.stroke();
+    }
+    const box=root.querySelector('[data-tijolo]'),harmWv=root.querySelector('#wv-harm');
+    const t0=performance.now();
+    function frame(now){const present=!root.closest('.reveal')||root.classList.contains('present');
+      if(present){const t=(now-t0)/1000;cvs.forEach(c=>draw(c,t));if(harmWv)harmWv.classList.toggle('hl',!!(box&&box.classList.contains('visible')));}
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  </script>
 </section>
 
 <section class="compact" id="slide-harm"><style>
