@@ -982,7 +982,6 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
       </ol>
     </div>
   </div>
-  <p class="muted tiny" style="margin-top:3px">Animações de elaboração própria; física verificada contra os programas do professor (<code>exercise5/6/11</code>).</p>
 </section>
 
 <section class="center divider" style="padding-top:170px!important">
@@ -1263,44 +1262,83 @@ function orbitEye(ang,dist,zbase,amp){
   regScene(ID,{build:()=>{build();wire();},resume:()=>{playing=true;const pl=document.getElementById('btnPlatePlay');pl&&(pl.textContent='⏸ Pausar',pl.classList.add('go'));run();},pause:()=>{stop();}});
 })();
 
-/* ============ CENA 3D, placa engastada-livre (slide análise modal), 6 modos ============ */
+/* ==================================================================================
+   CENA 3D - PLACA ENGASTADA-LIVRE (slide "analise modal"), formas modais 1..6
+   ----------------------------------------------------------------------------------
+   >>> PARA ALTERAR MALHA / FORMA MODAL / GEOMETRIA: edite o bloco PARAMS e o objeto
+       SH logo abaixo. Tudo o que e facil de mexer esta agrupado e comentado aqui. <<<
+   ================================================================================== */
 (function(){
   const ID='slide-placaexp', HID='plate6';
-  const a=1.5,b=1.0,nx=30,ny=16,A=0.30;           // a: comprimento (engaste em x=0), b: largura
-  const xs=[],ys=[];for(let i=0;i<nx;i++)xs.push(a*i/(nx-1));for(let j=0;j<ny;j++)ys.push(b*j/(ny-1));
-  // autofunção de viga engastada-livre (clamped-free), xi em [0,1], normalizada (|ponta|~1)
-  const cf=(bL,xi)=>{const s=(Math.cosh(bL)+Math.cos(bL))/(Math.sinh(bL)+Math.sin(bL));return (Math.cosh(bL*xi)-Math.cos(bL*xi)-s*(Math.sinh(bL*xi)-Math.sin(bL*xi)))/2;};
-  // autofunção de viga livre-livre (para flexão na largura), eta em [0,1]
-  const ff=(bL,e)=>{const s=(Math.cosh(bL)-Math.cos(bL))/(Math.sinh(bL)-Math.sin(bL));return (Math.cosh(bL*e)+Math.cos(bL*e)-s*(Math.sinh(bL*e)+Math.sin(bL*e)))/2;};
-  const B1=1.875104,B2=4.694091,B3=7.854757,BF=4.730041;
-  const SH={
-    '1':(xi,e)=>cf(B1,xi),            // 1ª flexão
-    '2':(xi,e)=>cf(B1,xi)*(2*e-1),    // 1ª torção
-    '3':(xi,e)=>cf(B2,xi),            // 2ª flexão
-    '4':(xi,e)=>cf(B2,xi)*(2*e-1),    // 2ª torção
-    '5':(xi,e)=>cf(B3,xi),            // 3ª flexão
-    '6':(xi,e)=>cf(B1,xi)*ff(BF,e)    // flexão na largura
+
+  /* ----------------------------------------------------------------------------
+     [PARAMS] GEOMETRIA DA PLACA, MALHA, AMPLITUDE E VELOCIDADE  (mexa aqui)
+     ---------------------------------------------------------------------------- */
+  const PARAMS={
+    comprimento: 1.5,   // GEOMETRIA: tamanho em X (o engaste fica em x = 0)
+    largura:     1.0,   // GEOMETRIA: tamanho em Y
+    nx:          30,    // MALHA: n. de pontos ao longo do comprimento (resolucao em X)
+    ny:          16,    // MALHA: n. de pontos ao longo da largura    (resolucao em Y)
+    amplitude:   0.10,  // ANIMACAO: amplitude visual do deslocamento z
+    velocidade:  2.3    // ANIMACAO: rapidez da oscilacao (visual; NAO e a frequencia real em Hz)
   };
+  const a=PARAMS.comprimento, b=PARAMS.largura, nx=PARAMS.nx, ny=PARAMS.ny, A=PARAMS.amplitude;
+
+  /* [MALHA] grade regular nx x ny sobre a placa: xs ao longo do comprimento, ys da largura */
+  const xs=[],ys=[];
+  for(let i=0;i<nx;i++)xs.push(a*i/(nx-1));
+  for(let j=0;j<ny;j++)ys.push(b*j/(ny-1));
+
+  /* ----------------------------------------------------------------------------
+     [AUTOFUNCOES DE VIGA] base das formas modais - xi,eta em [0,1], normalizadas
+     ---------------------------------------------------------------------------- */
+  // viga ENGASTADA-LIVRE (clamped-free): flexao ao longo do comprimento (|ponta| ~ 1)
+  const cf=(bL,xi)=>{const s=(Math.cosh(bL)+Math.cos(bL))/(Math.sinh(bL)+Math.sin(bL));return (Math.cosh(bL*xi)-Math.cos(bL*xi)-s*(Math.sinh(bL*xi)-Math.sin(bL*xi)))/2;};
+  // viga LIVRE-LIVRE (free-free): usada na flexao ao longo da largura (modo 6)
+  const ff=(bL,e)=>{const s=(Math.cosh(bL)-Math.cos(bL))/(Math.sinh(bL)-Math.sin(bL));return (Math.cosh(bL*e)+Math.cos(bL*e)-s*(Math.sinh(bL*e)+Math.sin(bL*e)))/2;};
+  // raizes (beta*L): 1a/2a/3a da engastada-livre (B1,B2,B3) e 1a da livre-livre (BF)
+  const B1=1.875104, B2=4.694091, B3=7.854757, BF=4.730041;
+
+  /* ----------------------------------------------------------------------------
+     [FORMAS MODAIS] SH[modo](xi,eta) - adicione/edite cada modo aqui
+       xi  = posicao ao longo do COMPRIMENTO (0 = engaste, 1 = ponta livre)
+       eta = posicao ao longo da LARGURA (0..1)
+     ---------------------------------------------------------------------------- */
+  const SH={
+    '1':(xi,e)=> cf(B1,xi),            // modo 1 - 1a flexao
+    '2':(xi,e)=> cf(B1,xi)*(2*e-1),    // modo 2 - 1a torcao  (antissimetrica na largura)
+    '3':(xi,e)=> cf(B2,xi),            // modo 3 - 2a flexao
+    '4':(xi,e)=> cf(B2,xi)*(2*e-1),    // modo 4 - 2a torcao
+    '5':(xi,e)=> cf(B3,xi),            // modo 5 - 3a flexao
+    '6':(xi,e)=> cf(B1,xi)*ff(BF,e)    // modo 6 - flexao na largura
+  };
+  // rotulo de cada modo (texto exibido na legenda abaixo da cena)
   const LBL={'1':'1ª flexão','2':'1ª torção','3':'2ª flexão','4':'2ª torção','5':'3ª flexão','6':'flexão na largura'};
+
   let mode='1',ph=0,playing=true,raf=null,last=0,built=false;
+
+  /* [GEOMETRIA ANIMADA] z = amplitude * forma_modal(xi,eta) * sin(fase)  --> o harmonico (modo x sin(wt)) */
   function Zmat(s){const Z=[];for(let j=0;j<ny;j++){const row=[];const e=ys[j]/b;for(let i=0;i<nx;i++){row.push(A*SH[mode](xs[i]/a,e)*s);}Z.push(row);}return Z;}
+  /* [COR] = |forma_modal| normalizada 0..1 (escala ANSYS: 0 azul -> max vermelho); fixa durante a oscilacao */
+  function Cmat(){let mx=1e-9;const C=[];for(let j=0;j<ny;j++){const row=[];const e=ys[j]/b;for(let i=0;i<nx;i++){const v=Math.abs(SH[mode](xs[i]/a,e));row.push(v);if(v>mx)mx=v;}C.push(row);}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)C[j][i]/=mx;return C;}
   function layout(){return{margin:{l:0,r:0,t:0,b:0},paper_bgcolor:'rgba(0,0,0,0)',showlegend:false,
     scene:{xaxis:{title:'comprimento',range:[0,a],showbackground:true,backgroundcolor:'#f6fafe',gridcolor:'#dde5ee',tickfont:{size:8}},
       yaxis:{title:'largura',range:[0,b],showbackground:true,backgroundcolor:'#f6fafe',gridcolor:'#dde5ee',tickfont:{size:8}},
       zaxis:{title:'',range:[-0.72,0.72],gridcolor:'#dde5ee',tickfont:{size:8}},
-      camera:{eye:{x:1.5,y:1.3,z:0.78}},aspectratio:{x:1.3,y:0.85,z:0.6}}};}
+      camera:{eye:{x:1.6,y:-0.78,z:1.05}},aspectmode:'manual',aspectratio:{x:1.5,y:1.0,z:0.5}}};}
   function build(){const host=document.getElementById(HID);if(!host||built)return;
     Plotly.newPlot(host,[
-      {type:'surface',x:xs,y:ys,z:Zmat(0),colorscale:SURF_ANSYS,cmin:-A,cmax:A,showscale:false,opacity:0.97,
-       contours:{z:{show:true,usecolormap:true,width:1,start:-A,end:A,size:A/4}},lighting:{ambient:.72,diffuse:.55},hoverinfo:'skip'},
-      {type:'mesh3d',x:[0,0,0,0],y:[0,b,b,0],z:[-0.5,-0.5,0.5,0.5],i:[0,0],j:[1,2],k:[2,3],color:'#5a6b7a',opacity:0.5,flatshading:true,hoverinfo:'skip'}
+      {type:'surface',x:xs,y:ys,z:Zmat(0),surfacecolor:Cmat(),colorscale:SURF_ANSYS,cmin:0,cmax:1,showscale:false,opacity:0.97,
+       contours:{z:{show:true,usecolormap:false,color:'#33465a',width:1,start:-A,end:A,size:A/4}},lighting:{ambient:.72,diffuse:.55},hoverinfo:'skip'},
+      {type:'mesh3d',x:[0,0,0,0],y:[0,b,b,0],z:[-0.12,-0.12,0.12,0.12],i:[0,0],j:[1,2],k:[2,3],color:'#6a7686',opacity:0.4,flatshading:true,hoverinfo:'skip'}
     ],layout(),{displayModeBar:false,responsive:true});
     built=true;cap();
   }
   function cap(){const el=document.getElementById('capPl6');if(!el)return;el.innerHTML='Placa engastada em uma extremidade, excitada no <b>modo '+mode+'</b> ('+LBL[mode]+').';}
-  function setMode(m){m=String(m);if(!SH[m])return;mode=m;document.querySelectorAll('#'+ID+' [data-mode6]').forEach(b=>b.removeAttribute('data-active'));const ab=document.querySelector('#'+ID+' [data-mode6="'+m+'"]');ab&&ab.setAttribute('data-active','1');cap();draw();}
+  function recolor(){const host=document.getElementById(HID);if(!host||!built)return;Plotly.restyle(host,{surfacecolor:[Cmat()]},[0]);}
+  function setMode(m){m=String(m);if(!SH[m])return;mode=m;document.querySelectorAll('#'+ID+' [data-mode6]').forEach(b=>b.removeAttribute('data-active'));const ab=document.querySelector('#'+ID+' [data-mode6="'+m+'"]');ab&&ab.setAttribute('data-active','1');cap();recolor();draw();}
   function draw(){const host=document.getElementById(HID);if(!host||!built)return;Plotly.restyle(host,{z:[Zmat(Math.sin(ph))]},[0]);}
-  function step(ts){raf=null;if(!playing)return;const dt=Math.min(0.06,(ts-last)/1000);last=ts;ph+=dt*2.3;draw();raf=requestAnimationFrame(step);}
+  function step(ts){raf=null;if(!playing)return;const dt=Math.min(0.06,(ts-last)/1000);last=ts;ph+=dt*PARAMS.velocidade;draw();raf=requestAnimationFrame(step);}
   function run(){if(raf)return;last=performance.now();raf=requestAnimationFrame(step);}
   function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
   function wire(){
