@@ -439,7 +439,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <p class="hm-cap"><b>|F|</b> = comprimento · <b>&#966;</b> = ângulo inicial · <b>&#937;</b> = velocidade de giro</p>
     </div>
     <div>
-      <div class="formula tiny hm-eqline">$f(t)=$ <span class="fragment hm-term hm-tA" data-fragment-index="2">$\textcolor{#004a8e}{A\cos\Omega t}$</span> <span class="fragment hm-term hm-tB" data-fragment-index="3">$+\;\textcolor{#b9770e}{B\sin\Omega t}$</span> <span class="fragment hm-term hm-tP" data-fragment-index="4">$=\;\textcolor{#1e8449}{P\cos(\Omega t-\varphi)}$</span></div>
+      <div class="formula tiny hm-eqline">$f(t)=$ <span class="fragment hm-term hm-tA" data-fragment-index="2">$\textcolor{#004a8e}{A\cos\Omega t}$</span> <span class="fragment hm-term hm-tB" data-fragment-index="3">$+\;\textcolor{#b9770e}{B\sin\Omega t}$</span> <span class="fragment hm-term hm-tP" data-fragment-index="4">$=\;\textcolor{#1e8449}{P\cos(\Omega t+\varphi)}$</span></div>
       <div class="formula tiny">$$f(t)=F\,e^{i\Omega t}+F^{*}e^{-i\Omega t},\quad F=\tfrac{A-iB}{2}=|F|\,e^{i\varphi}$$</div>
       <table class="equation-key tiny">
         <tr><th style="text-align:left">No tempo</th><th style="text-align:left">No fasor</th><th style="text-align:left">No complexo</th></tr>
@@ -452,7 +452,7 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
   </div>
   <div class="hm-dec">
-    <div class="hm-dec-h">A <b>mesma senoide</b>, construída em 3 passos: as duas componentes (<b style="color:#004a8e">azul</b> + <b style="color:#b9770e">âmbar</b>) somam exatamente o resultado (<b style="color:#1e8449">verde, amplitude $P$, fase $\varphi$</b>). As componentes já exibidas aparecem atenuadas.</div>
+    <div class="hm-dec-h">Decomposição da senoide: as componentes <b style="color:#004a8e">$A\cos\Omega t$</b> e <b style="color:#b9770e">$B\sin\Omega t$</b> somam-se ao resultado <b style="color:#1e8449">$f(t)=P\cos(\Omega t+\varphi)$</b>.</div>
     <canvas id="hm-dec-cv"></canvas>
   </div>
   <script>
@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var root=document.getElementById('slide-harm');if(!root)return;
     var cv=root.querySelector('#hm-dec-cv');if(!cv)return;
     var dpr=Math.min(window.devicePixelRatio||1,2);
-    var A=3,B=2,P=Math.sqrt(A*A+B*B),phi=Math.atan2(B,A);
+    var A=3,B=2,P=Math.sqrt(A*A+B*B),phi=Math.atan2(-B,A);
     var CB='#004a8e',CO='#b9770e',CG='#1e8449';
     function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;var W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}return true;}
     var eA=root.querySelector('.hm-tA'),eB=root.querySelector('.hm-tB'),eP=root.querySelector('.hm-tP');
@@ -477,7 +477,18 @@ document.addEventListener('DOMContentLoaded',function(){
       function plot(fn,color,o,wd){if(o<=0.01)return;ctx.globalAlpha=o;ctx.strokeStyle=color;ctx.lineWidth=wd;ctx.lineJoin='round';ctx.beginPath();for(var x=x0;x<=x1;x++){var y=y0-amp*fn((x-x0)*k);x===x0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();ctx.globalAlpha=1;}
       plot(function(t){return A*Math.cos(t);},CB,op[0],2.2);
       plot(function(t){return B*Math.sin(t);},CO,op[1],2.2);
-      plot(function(t){return P*Math.cos(t-phi);},CG,op[2],2.9);
+      plot(function(t){return P*Math.cos(t+phi);},CG,op[2],2.9);
+      var anyL=Math.max(op[0],op[1],op[2]);
+      if(anyL>0.01){
+        ctx.font='bold 11px system-ui';ctx.textAlign='right';
+        var lw=160,lh=48,lxr=x1-4,lyt=padT+2;
+        ctx.globalAlpha=0.78*anyL;ctx.fillStyle='#ffffff';ctx.fillRect(lxr-lw,lyt,lw,lh);
+        ctx.globalAlpha=0.5*anyL;ctx.strokeStyle='#d6dee7';ctx.lineWidth=1;ctx.strokeRect(lxr-lw,lyt,lw,lh);ctx.globalAlpha=1;
+        var lbl=function(txt,color,o,row){if(o<=0.01)return;ctx.globalAlpha=o;ctx.fillStyle=color;ctx.fillText(txt,lxr-8,lyt+15+row*14);ctx.globalAlpha=1;};
+        lbl('A·cos Ωt',CB,op[0],0);
+        lbl('B·sin Ωt',CO,op[1],1);
+        lbl('f(t) = P·cos(Ωt+φ)',CG,op[2],2);
+      }
       ctx.textAlign='left';ctx.fillStyle='#8a97a4';ctx.font='10px system-ui';ctx.fillText('tempo →',x0+2,H-5);
     }
     var last=performance.now();
@@ -866,19 +877,20 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 <section class="compact" id="l7-intro">
   <span class="tag">Laboratório 7 · ferramenta LAVIBS-ND</span>
   <h2 style="margin:4px 0 6px">Projetar o neutralizador, na prática</h2>
-  <p class="tiny" style="margin:0 0 10px">Software do GVIBS/UFPR. Dos parâmetros modais à FRF controlada, em cinco passos. Projeto real: uma linha de transmissão.</p>
-  <div class="flow tiny" style="gap:7px">
-    <div class="node fragment" data-fragment-index="1"><b>1 · Estrutura</b><br><span class="muted">modos</span></div><span class="arrow fragment" data-fragment-index="2">→</span>
-    <div class="node fragment" data-fragment-index="2"><b>2 · Neutralizador</b><br><span class="muted">dispositivo</span></div><span class="arrow fragment" data-fragment-index="3">→</span>
-    <div class="node fragment" data-fragment-index="3"><b>3 · Otimização</b><br><span class="muted">AG</span></div><span class="arrow fragment" data-fragment-index="4">→</span>
-    <div class="node fragment" data-fragment-index="4"><b>4 · Material</b><br><span class="muted">borracha</span></div><span class="arrow fragment" data-fragment-index="5">→</span>
-    <div class="node fragment" data-fragment-index="5"><b>5 · Resultado</b><br><span class="muted">FRF</span></div>
+  <p class="tiny" style="margin:0 0 10px">Software do GVIBS/UFPR. Dos parâmetros modais à FRF controlada, em seis passos. Projeto real: uma linha de transmissão.</p>
+  <div class="flow tiny" style="gap:6px">
+    <div class="node fragment" data-fragment-index="1"><b>1 · Inicialização</b><br><span class="muted">projeto</span></div><span class="arrow fragment" data-fragment-index="2">→</span>
+    <div class="node fragment" data-fragment-index="2"><b>2 · Estrutura</b><br><span class="muted">modos</span></div><span class="arrow fragment" data-fragment-index="3">→</span>
+    <div class="node fragment" data-fragment-index="3"><b>3 · Neutralizador</b><br><span class="muted">dispositivo</span></div><span class="arrow fragment" data-fragment-index="4">→</span>
+    <div class="node fragment" data-fragment-index="4"><b>4 · Otimização</b><br><span class="muted">AG</span></div><span class="arrow fragment" data-fragment-index="5">→</span>
+    <div class="node fragment" data-fragment-index="5"><b>5 · Material</b><br><span class="muted">borracha</span></div><span class="arrow fragment" data-fragment-index="6">→</span>
+    <div class="node fragment" data-fragment-index="6"><b>6 · Resultado</b><br><span class="muted">FRF</span></div>
   </div>
-  <div class="box ana tiny fragment" data-fragment-index="6" style="margin-top:12px"><b>Princípio:</b> um único neutralizador viscoelástico, adequadamente sintonizado, atenua vários picos de ressonância simultaneamente, sem energia externa.</div>
+  <div class="box ana tiny fragment" data-fragment-index="7" style="margin-top:12px"><b>Princípio:</b> um único neutralizador viscoelástico, adequadamente sintonizado, atenua vários picos de ressonância simultaneamente, sem energia externa.</div>
 </section>
 
 <section class="compact l7" id="l7-init">
-  <h2 style="margin:2px 0 4px"><span class="ps">Passo 0</span> · inicialização (aba Inicialization)</h2>
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 1</span> · inicialização (aba Inicialization)</h2>
   <div class="l7wrap">
     <img src="figuras/aula7/init.png" alt="LAVIBS-ND aba Inicialization">
     <div class="mk fragment" data-fragment-index="1" style="left:3.5%;top:34.5%;width:44%;height:5.5%"></div>
@@ -897,7 +909,7 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 </section>
 
 <section class="compact l7" id="l7-modal">
-  <h2 style="margin:2px 0 4px"><span class="ps">Passo 1</span> · a estrutura e seus modos</h2>
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 2</span> · a estrutura e seus modos</h2>
   <div class="l7wrap">
     <img src="figuras/aula7/modal.png" alt="LAVIBS-ND Structure data">
     <div class="mk fragment" data-fragment-index="1" style="left:20.5%;top:36%;width:12%;height:7%"></div>
@@ -916,7 +928,7 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 </section>
 
 <section class="compact l7" id="l7-neutr">
-  <h2 style="margin:2px 0 4px"><span class="ps">Passo 2</span> · o neutralizador</h2>
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 3</span> · o neutralizador</h2>
   <div class="l7wrap">
     <img src="figuras/aula7/neutralizer.png" alt="LAVIBS-ND Neutralizer data">
     <div class="mk fragment" data-fragment-index="1" style="left:3.5%;top:14%;width:34%;height:6%"></div>
@@ -932,7 +944,7 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 </section>
 
 <section class="compact l7" id="l7-calc">
-  <h2 style="margin:2px 0 4px"><span class="ps">Passo 3</span> · otimização por algoritmo genético</h2>
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 4</span> · otimização por algoritmo genético</h2>
   <div class="l7wrap">
     <img src="figuras/aula7/calc.png" alt="LAVIBS-ND Calculation parameters">
     <div class="mk fragment" data-fragment-index="1" style="left:1.5%;top:17%;width:23%;height:6%"></div>
@@ -951,7 +963,7 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 </section>
 
 <section class="compact l7" id="l7-mat">
-  <h2 style="margin:2px 0 4px"><span class="ps">Passo 4</span> · o material viscoelástico</h2>
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 5</span> · o material viscoelástico</h2>
   <div class="l7wrap" style="max-width:940px">
     <img src="figuras/aula7/nomogram.png" alt="LAVIBS-ND nomograma">
     <div class="mk fragment" data-fragment-index="1" style="left:30%;top:28%;width:28%;height:14%"></div>
@@ -963,7 +975,7 @@ var MKA=[1.909e-05,1.912e-05,1.916e-05,1.921e-05,1.929e-05,1.938e-05,1.948e-05,1
 </section>
 
 <section class="compact l7" id="l7-res">
-  <h2 style="margin:2px 0 4px"><span class="ps">Passo 5</span> · resultado: redução dos picos de ressonância</h2>
+  <h2 style="margin:2px 0 4px"><span class="ps">Passo 6</span> · resultado: redução dos picos de ressonância</h2>
   <div class="l7wrap">
     <img src="figuras/aula7/result_butyl.png" alt="LAVIBS-ND resultado">
     <div class="mk fragment" data-fragment-index="1" style="left:19%;top:20%;width:6%;height:33%"></div>
